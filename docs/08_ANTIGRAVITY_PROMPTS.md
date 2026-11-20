@@ -55,6 +55,8 @@ Write your plan as a checklist mirroring the spec's numbered sections, then impl
 | 5 | Suraj | `feat/seed-data` | `W1_seed_data.md` | fast | P0 backend merged (worktree) |
 | 6 | Nelson | `feat/live-client` | `W1_live_client.md` | strongest | P0 merged; GEMINI_API_KEY exported in the backend shell |
 | 7 | Nelson | `feat/ui-core` | `W1_ui_core.md` | fast | P0 frontend merged (worktree) |
+| 8 | Suraj | `feat/data-ml` | `W1_data_ml.md` | fast (switch to strongest if its AUC/calibration loop stalls) | **now** — independent, touches only `ml/` (BigQuery steps need GCP set up) |
+| 9 | Nelson | `feat/address-intel` | `W1_address_intel.md` | fast | P0 backend merged |
 
 Worktree for a second agent: `git worktree add ../rto-<short> -b <branch> origin/main` then open `../rto-<short>` as its own Antigravity workspace.
 
