@@ -1,3 +1,5 @@
+[![CI](https://github.com/zigma51/rto-shield/actions/workflows/ci.yml/badge.svg)](https://github.com/zigma51/rto-shield/actions/workflows/ci.yml)
+
 # RTO Shield AI — Buildathon Starter Kit (plans + prompts, no code)
 
 Drop this folder at the root of your new repo **after** the build starts. `AGENTS.md` is picked up automatically by Antigravity as workspace rules.
