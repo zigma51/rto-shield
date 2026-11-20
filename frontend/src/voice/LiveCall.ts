@@ -21,8 +21,15 @@ export interface LiveCallHandlers {
   onStatus(s: CallStatus): void
   onTranscript(role: 'agent' | 'customer', text: string): void
   onToolCall(call: FunctionCall): Promise<Record<string, unknown>>
+  onEndRequested?(): void
   onLevel?(rms: number): void
   onError(message: string): void
+}
+
+function sleep(ms: number): Promise<void> {
+  return new Promise((resolve) => {
+    window.setTimeout(resolve, ms)
+  })
 }
 
 export class LiveCall {
@@ -32,6 +39,8 @@ export class LiveCall {
   private stopMic: (() => void) | null = null
   private status: CallStatus = 'idle'
   private closing = false
+  private audioChunkCount = 0
+  private turnCompleteCount = 0
 
   constructor(handlers: LiveCallHandlers) {
     this.handlers = handlers
@@ -46,6 +55,8 @@ export class LiveCall {
   }): Promise<void> {
     this.releaseResources()
     this.closing = false
+    this.audioChunkCount = 0
+    this.turnCompleteCount = 0
     this.setStatus('connecting')
 
     try {
@@ -197,6 +208,7 @@ export class LiveCall {
       for (const part of parts) {
         const inline = part.inlineData
         if (inline?.data && (!inline.mimeType || inline.mimeType.startsWith('audio/'))) {
+          this.audioChunkCount += 1
           this.player?.enqueue(inline.data)
           this.setStatus('agent-speaking')
         }
@@ -210,6 +222,7 @@ export class LiveCall {
       }
 
       if (content.turnComplete) {
+        this.turnCompleteCount += 1
         this.setStatus('live')
       }
     }
@@ -246,6 +259,20 @@ export class LiveCall {
           },
         ],
       })
+      if (call.name === 'end_call' && response.ok !== false) {
+        void this.drainThenEnd()
+      }
     }
+  }
+
+  private async drainThenEnd(): Promise<void> {
+    const startChunks = this.audioChunkCount
+    const t0 = Date.now()
+    // wait up to 5s for the agent to start its goodbye
+    while (!this.closing && this.audioChunkCount === startChunks && Date.now() - t0 < 5000) await sleep(100)
+    // then wait for playback to finish (max 12s total)
+    await this.waitForPlaybackIdle(12000)
+    await sleep(500)
+    if (!this.closing) this.handlers.onEndRequested?.()
   }
 }

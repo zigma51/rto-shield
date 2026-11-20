@@ -120,11 +120,9 @@ export function useLiveCall(order: Order) {
           const res = await api.callTool(call.name, order.order_id, session.interaction_id, call.args)
           const itemId = call.id || `${call.name}-${Date.now()}`
           setTools((prev) => [...prev, { id: itemId, name: call.name, ok: res.ok, blocked: res.policy_blocked, message: res.block_reason || res.message_for_agent }])
-          if (call.name === 'end_call') {
-            window.setTimeout(() => { void live.waitForPlaybackIdle(6000).then(() => finish('agent ended the call')) }, 0)
-          }
-          return { ok: res.ok, message: res.message_for_agent, data: res.data }
+          return { ok: res.ok, message: res.message_for_agent, next_step: res.data?.next_step, data: res.data }
         },
+        onEndRequested: () => { void finish('agent ended the call') },
         onLevel: (rms) => setLevel(rms),
         onError: (msg) => { stopSyncTimer(); setError(formatLiveError(msg)) },
       })
