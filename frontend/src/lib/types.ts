@@ -56,3 +56,5 @@ export type DemoTemplate = 'PRIYA_HERO' | 'RAHUL_NDR_HERO' | 'RANDOM'
 export type CourierStatus = 'SHIPPED' | 'OUT_FOR_DELIVERY' | 'NDR' | 'DELIVERED' | 'RTO_INITIATED'
 export interface VoiceSessionResponse { interaction_id: string; token: string; model: string; config: Record<string, unknown> }
 export interface MessageResponse { reply_text: string; actions_taken: ToolResult[]; interaction_id: string }
+export interface ImpactItem { id: string; title: string; value: number; unit: string; label: string }
+export interface ImpactMetrics { label: string; currency?: string; items: ImpactItem[]; model?: Record<string, unknown> | undefined }

@@ -1,6 +1,6 @@
 // OWNER: B
 import type {
-  Address, CourierStatus, DemoTemplate, MerchantPolicy, MessageResponse, MetricsOverview, NdrReason,
+  Address, CourierStatus, DemoTemplate, ImpactMetrics, MerchantPolicy, MessageResponse, MetricsOverview, NdrReason,
   OrderAction, OrderDetailResponse, OrdersResponse, Order, ToolResult, TranscriptLine, VoiceSessionResponse, Workflow,
 } from './types'
 
@@ -34,6 +34,7 @@ export const api = {
   putPolicy: (p: MerchantPolicy) => request<MerchantPolicy>(`/api/policy/${p.merchant_id}`, { method: 'PUT', body: JSON.stringify(p) }),
   metricsOverview: () => request<MetricsOverview>('/api/metrics/overview'),
   metricsImpact: () => request<Record<string, unknown>>('/api/metrics/impact'),
+  getImpact: () => request<ImpactMetrics>('/api/metrics/impact'),
   analyzeAddress: (raw: string, city?: string, pincode?: string) => post<Address>('/api/address/analyze', { raw, city, pincode }),
   resetDemo: () => post<{ count: number }>('/api/demo/reset'),
   newOrder: (template: DemoTemplate) => post<{ order_id: string }>('/api/demo/new-order', { template }),
