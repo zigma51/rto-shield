@@ -68,10 +68,13 @@ class FirestoreRepo(Repo):
         query = self._client.collection("orders")
         if state:
             query = query.where(filter=firestore.FieldFilter("state", "==", state))
-        query = query.order_by("created_at", direction=firestore.Query.DESCENDING)
-        fetch_limit = limit * 3 if band else limit
-        query = query.limit(fetch_limit)
-        orders = [Order.model_validate(doc.to_dict()) for doc in query.stream()]
+            orders = [Order.model_validate(doc.to_dict()) for doc in query.stream()]
+            orders.sort(key=lambda o: o.created_at, reverse=True)
+        else:
+            query = query.order_by("created_at", direction=firestore.Query.DESCENDING)
+            fetch_limit = limit * 3 if band else limit
+            query = query.limit(fetch_limit)
+            orders = [Order.model_validate(doc.to_dict()) for doc in query.stream()]
         if band:
             orders = [o for o in orders if o.risk is not None and o.risk.band == band]
         return orders[:limit]
