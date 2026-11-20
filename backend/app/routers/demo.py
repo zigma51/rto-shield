@@ -1,75 +1,99 @@
 # OWNER: A
 """Demo reset, sample order creation, courier simulator, and default merchant policy."""
-from fastapi import APIRouter, HTTPException
+import json
+import threading
+from pathlib import Path
 
+from fastapi import APIRouter, BackgroundTasks, HTTPException
+
+from app.config import get_settings
 from app.models import (
-    MerchantPolicy,
     NewOrderRequest,
     NewOrderResponse,
-    Offer,
     OkStateResponse,
+    Order,
     ResetResponse,
     SimCourierRequest,
+    TimelineEvent,
 )
 from app.repo import get_repo
+from app.routers.webhooks import ingest_order
+from app.security import sign
+from app.services.demo_templates import DEFAULT_POLICY, incoming_for
 
 router = APIRouter()
 
-DEFAULT_POLICY = MerchantPolicy(
-    merchant_id="kesar-demo",
-    merchant_name="Kesar & Co. Ayurveda",
-    thresholds={"medium": 0.35, "high": 0.60, "very_high": 0.85},
-    allow_cod_bands=["LOW", "MEDIUM", "HIGH"],
-    offers=[
-        Offer(
-            offer_id="PREPAID50",
-            label="₹50 off if you pay online now",
-            type="PREPAID_DISCOUNT",
-            value_inr=50,
-            min_band="MEDIUM",
-        ),
-        Offer(
-            offer_id="PREPAID100",
-            label="₹100 off if you pay online now",
-            type="PREPAID_DISCOUNT",
-            value_inr=100,
-            min_band="HIGH",
-        ),
-        Offer(
-            offer_id="PARTIAL199",
-            label="Pay ₹199 now, rest on delivery",
-            type="PARTIAL_COD",
-            value_inr=199,
-            min_band="HIGH",
-        ),
-    ],
-    max_contact_attempts=3,
-    quiet_hours={"start": "21:00", "end": "09:00", "tz": "Asia/Kolkata"},
-    early_rto_enabled=True,
-    early_rto_after_attempts=2,
-    require_address_readback=True,
-    ai_call_disclosure=(
-        "Namaste! Main Kesar & Co. ki taraf se ek AI assistant bol rahi hoon, "
-        "yeh call aapke order ki confirmation ke liye hai."
-    ),
-)
+SEED_ORDERS_PATH = Path(__file__).resolve().parents[1] / "data" / "seed_orders.json"
+_HERO_TEMPLATES = {"PRIYA_HERO", "RAHUL_NDR_HERO"}
+_seq_lock = threading.Lock()
+_seq_counter = 0
+
+
+def _next_demo_seq() -> int:
+    """Return the next monotonic integer for demo order template generation."""
+    global _seq_counter
+    with _seq_lock:
+        _seq_counter += 1
+        return _seq_counter
+
+
+def _parse_order_num(order_id: str) -> int:
+    """Extract the numeric suffix from an order id like RS-1077, or 0 if non-numeric."""
+    if order_id.startswith("RS-"):
+        suffix = order_id[3:]
+        if suffix.isdigit():
+            return int(suffix)
+    return 0
 
 
 @router.post("/api/demo/reset", response_model=ResetResponse)
 def reset_demo() -> ResetResponse:
-    """Wipe operational state, re-seed the default merchant policy, and return order count."""
+    """Wipe operational state, re-seed policy and seed_orders.json if present, and return count."""
     repo = get_repo()
     repo.reset_all()
     repo.save_policy(DEFAULT_POLICY)
-    # TODO(A1): load seed_orders.json
-    return ResetResponse(count=0)
+
+    if not SEED_ORDERS_PATH.is_file():
+        return ResetResponse(count=0)
+
+    raw_seed = json.loads(SEED_ORDERS_PATH.read_text(encoding="utf-8"))
+    orders = [Order.model_validate(item) for item in raw_seed.get("orders", [])]
+    events = [TimelineEvent.model_validate(item) for item in raw_seed.get("events", [])]
+
+    max_order_num = 0
+    for order in orders:
+        repo.save_order(order)
+        max_order_num = max(max_order_num, _parse_order_num(order.order_id))
+
+    for event in events:
+        repo.append_event(event)
+
+    if max_order_num > 0:
+        repo.bump_counter(max_order_num)
+
+    return ResetResponse(count=len(orders))
 
 
 @router.post("/api/demo/new-order", response_model=NewOrderResponse)
-def demo_new_order(req: NewOrderRequest) -> NewOrderResponse:
-    """Generate and submit a signed demo order webhook."""
-    _ = req
-    raise HTTPException(status_code=501, detail="TODO(A1)")
+def demo_new_order(
+    req: NewOrderRequest,
+    background_tasks: BackgroundTasks,
+) -> NewOrderResponse:
+    """Generate, sign, and ingest a demo order via the order webhook pipeline."""
+    repo = get_repo()
+    settings = get_settings()
+    inc = incoming_for(req.template, _next_demo_seq())
+    body = inc.model_dump_json().encode()
+    sig = sign(body, settings.webhook_secret)
+    resp = ingest_order(repo, body, sig, background_tasks)
+
+    if req.template in _HERO_TEMPLATES:
+        order = repo.get_order(resp.order_id)
+        if order is not None:
+            order.is_demo_hero = True
+            repo.save_order(order)
+
+    return NewOrderResponse(order_id=resp.order_id)
 
 
 @router.post("/api/sim/courier", response_model=OkStateResponse)
