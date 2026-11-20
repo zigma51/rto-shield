@@ -256,7 +256,7 @@ export function Orders() {
                         isHighlighted ? 'bg-amber-50' : 'hover:bg-slate-50'
                       }`}
                     >
-                      <td className="px-5 py-3.5 align-top text-[15px]">
+                      <td className="px-5 py-3.5 align-top text-[15px] whitespace-nowrap">
                         <Link
                           to={detailPath}
                           className="rounded-lg font-mono font-semibold text-neem tabular transition-colors duration-150 hover:underline"

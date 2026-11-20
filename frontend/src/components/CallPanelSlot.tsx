@@ -43,9 +43,9 @@ export function CallPanelSlot({ order }: { order: Order }) {
   return (
     <section
       aria-labelledby={headingId}
-      className="rounded-xl border border-slate-200 bg-white p-5 shadow-2xs space-y-4"
+      className="card p-5 space-y-4"
     >
-      <h2 id={headingId} className="text-base font-semibold text-slate-900">
+      <h2 id={headingId} className="section-title">
         Customer contact
       </h2>
 
@@ -63,16 +63,16 @@ export function CallPanelSlot({ order }: { order: Order }) {
 
       {status === 'ended' && (
         <div className="space-y-3 rounded-lg border border-slate-200 bg-slate-50 p-4">
-          <div className="flex items-center gap-2 text-sm font-semibold text-slate-900">
-            <CheckCircle2 className="h-4 w-4 shrink-0 text-teal-700" aria-hidden="true" />
+          <div className="flex items-center gap-2 text-sm font-semibold text-ink">
+            <CheckCircle2 className="h-4 w-4 shrink-0 text-neem" aria-hidden="true" />
             <span>{outcomeLabel}</span>
           </div>
-          {summary && <p className="text-sm text-slate-800">{summary}</p>}
+          {summary && <p className="text-sm text-ink">{summary}</p>}
           <button
             type="button"
             onClick={() => void start(language)}
             disabled={!canCall}
-            className="inline-flex items-center gap-2 rounded-lg bg-teal-700 px-3.5 py-2 text-sm font-medium text-white shadow-2xs transition-colors hover:bg-teal-800 disabled:cursor-not-allowed disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-700 focus-visible:ring-offset-2"
+            className="btn-primary inline-flex items-center gap-2 transition-colors duration-150 disabled:cursor-not-allowed"
           >
             <PhoneCall className="h-4 w-4" aria-hidden="true" />
             <span>Start another call</span>
@@ -92,7 +92,7 @@ export function CallPanelSlot({ order }: { order: Order }) {
               href={`/customer/${order.order_id}`}
               target="_blank"
               rel="noreferrer"
-              className="font-semibold text-teal-900 underline hover:text-teal-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-700"
+              className="font-semibold text-neem underline transition-colors duration-150 hover:text-neem-deep"
             >
               Open customer chat instead
             </a>
@@ -109,7 +109,7 @@ export function CallPanelSlot({ order }: { order: Order }) {
           href={`/customer/${order.order_id}`}
           target="_blank"
           rel="noreferrer"
-          className="inline-flex items-center justify-center rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-sm font-medium text-slate-700 hover:bg-slate-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-700"
+          className="btn-secondary inline-flex items-center justify-center transition-colors duration-150"
         >
           Open customer chat (demo)
         </a>

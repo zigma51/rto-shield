@@ -20,10 +20,10 @@ const STATE_HINTS: Record<'SHIPPED' | 'OUT_FOR_DELIVERY' | 'NDR', string> = {
 }
 
 const PRIMARY_BTN =
-  'w-full rounded-lg border border-teal-700 bg-teal-700 px-3.5 py-2 text-left text-sm font-medium text-white hover:bg-teal-800 disabled:cursor-not-allowed disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-700 focus-visible:ring-offset-1'
+  'btn-primary w-full text-left transition-colors duration-150 disabled:cursor-not-allowed'
 
 const SECONDARY_BTN =
-  'w-full rounded-lg border border-slate-300 bg-white px-3.5 py-2 text-left text-sm font-medium text-slate-800 hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-700'
+  'btn-secondary w-full text-left transition-colors duration-150 disabled:cursor-not-allowed'
 
 /** Simulates courier status transitions for shipped, out-for-delivery, and NDR orders. */
 export function CourierSimCard({ order, onChanged }: { order: Order; onChanged: () => void }) {
@@ -54,9 +54,9 @@ export function CourierSimCard({ order, onChanged }: { order: Order; onChanged: 
   }
 
   return (
-    <section aria-labelledby={headingId} className="rounded-xl border border-slate-200 bg-white p-5 shadow-2xs">
+    <section aria-labelledby={headingId} className="card p-5">
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <h2 id={headingId} className="text-base font-semibold text-slate-900">Courier simulator (demo)</h2>
+        <h2 id={headingId} className="section-title">Courier simulator (demo)</h2>
         <SimulatedTag />
       </div>
 
@@ -70,13 +70,13 @@ export function CourierSimCard({ order, onChanged }: { order: Order; onChanged: 
         {order.state === 'OUT_FOR_DELIVERY' && (
           <>
             <div className="space-y-1">
-              <label htmlFor={reasonId} className="block text-xs font-medium text-slate-700">Failure reason</label>
+              <label htmlFor={reasonId} className="block text-sm font-medium text-slate-700">Failure reason</label>
               <select
                 id={reasonId}
                 value={reason}
                 disabled={busy}
                 onChange={(e) => setReason(e.target.value as NdrReason)}
-                className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-700 disabled:cursor-not-allowed disabled:opacity-50"
+                className="w-full rounded-lg border border-slate-300 bg-white px-3.5 py-2.5 text-[15px] text-ink disabled:cursor-not-allowed disabled:opacity-60"
               >
                 {NDR_REASONS.map((opt) => (
                   <option key={opt.value} value={opt.value}>{opt.label}</option>
@@ -104,8 +104,8 @@ export function CourierSimCard({ order, onChanged }: { order: Order; onChanged: 
         )}
       </div>
 
-      <p className="mt-3 text-xs text-slate-600">{STATE_HINTS[order.state]}</p>
-      <div aria-live="polite" className="mt-2 text-xs font-medium text-teal-800">{notice}</div>
+      <p className="mt-3 text-[13px] text-slate-600">{STATE_HINTS[order.state]}</p>
+      <div aria-live="polite" className="mt-2 text-[13px] font-medium text-neem">{notice}</div>
       {simError && <div className="mt-2"><ErrorNote error={simError} /></div>}
     </section>
   )

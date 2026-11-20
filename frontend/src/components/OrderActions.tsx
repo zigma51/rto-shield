@@ -74,8 +74,8 @@ export function OrderActions({ order, busy, onAction }: {
   const stateWords = order.state.replaceAll('_', ' ').toLowerCase()
 
   return (
-    <section aria-labelledby={headingId} className="rounded-xl border border-slate-200 bg-white p-5 shadow-2xs">
-      <h2 id={headingId} className="text-base font-semibold text-slate-900">Merchant actions</h2>
+    <section aria-labelledby={headingId} className="card p-5">
+      <h2 id={headingId} className="section-title">Merchant actions</h2>
       {applicable.length === 0 ? (
         <p className="mt-3 text-sm text-slate-600">
           No merchant actions are available while the order is {stateWords}.
@@ -83,9 +83,9 @@ export function OrderActions({ order, busy, onAction }: {
       ) : (
         <div className="mt-3 flex flex-col gap-2">
           {applicable.map((def) => {
-            const tone = def.action === 'CANCEL'
-              ? 'border-red-300 bg-white text-red-800 hover:bg-red-50'
-              : 'border-slate-300 bg-white text-slate-800 hover:bg-slate-50'
+            const btnClass = def.action === 'CANCEL'
+              ? 'w-full rounded-lg border border-red-300 bg-white px-4 py-2.5 text-left text-[15px] font-medium text-red-800 transition-colors duration-150 hover:bg-red-50 disabled:cursor-not-allowed disabled:opacity-60'
+              : 'btn-secondary w-full text-left transition-colors duration-150 disabled:cursor-not-allowed'
             return (
               <button
                 key={def.action}
@@ -93,7 +93,7 @@ export function OrderActions({ order, busy, onAction }: {
                 disabled={busy}
                 aria-busy={busy}
                 onClick={() => (def.confirmTitle ? setPending(def) : void runAction(def))}
-                className={`w-full rounded-lg border px-3.5 py-2 text-left text-sm font-medium disabled:cursor-not-allowed disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-700 ${tone}`}
+                className={btnClass}
               >
                 {def.label}
               </button>
@@ -101,7 +101,7 @@ export function OrderActions({ order, busy, onAction }: {
           })}
         </div>
       )}
-      <div aria-live="polite" className="mt-3 text-xs font-medium text-teal-800">{doneText}</div>
+      <div aria-live="polite" className="mt-3 text-[13px] font-medium text-neem">{doneText}</div>
       {actionErr && <div className="mt-2"><ErrorNote error={actionErr} /></div>}
       <ConfirmDialog
         open={pending !== null} title={pending?.confirmTitle ?? ''}

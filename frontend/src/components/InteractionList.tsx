@@ -24,9 +24,9 @@ export function InteractionList({
   return (
     <section
       aria-labelledby={headingId}
-      className="rounded-xl border border-slate-200 bg-white p-5 shadow-2xs"
+      className="card p-5"
     >
-      <h2 id={headingId} className="text-base font-semibold text-slate-900">
+      <h2 id={headingId} className="section-title">
         Conversations
       </h2>
       {interactions.length === 0 ? (
@@ -36,36 +36,36 @@ export function InteractionList({
           {interactions.map((item) => (
             <li
               key={item.interaction_id}
-              className="rounded-lg border border-slate-200 p-3.5 text-sm"
+              className="rounded-lg border border-slate-200 p-4 text-sm"
             >
               <div className="flex items-center justify-between gap-2">
-                <span className="font-medium text-slate-900">
+                <span className="font-medium text-ink">
                   {CHANNEL_LABELS[item.channel] ?? item.channel} ·{' '}
                   {WORKFLOW_LABELS[item.workflow]}
                 </span>
                 <time
                   dateTime={item.started_at}
-                  className="tabular text-xs text-slate-600"
+                  className="tabular text-[13px] text-slate-600"
                 >
                   {relTime(item.started_at)}
                 </time>
               </div>
               {item.outcome && (
-                <p className="mt-1 text-xs font-medium text-slate-700">
+                <p className="mt-1 text-sm font-medium text-slate-700">
                   Outcome: {item.outcome}
                 </p>
               )}
               {item.summary && (
-                <p className="mt-1 text-xs text-slate-700">{item.summary}</p>
+                <p className="mt-1 text-sm text-slate-700">{item.summary}</p>
               )}
-              <details className="mt-2.5 text-xs">
-                <summary className="cursor-pointer rounded-xs font-medium text-slate-700 hover:text-slate-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-700">
+              <details className="mt-2.5 text-sm">
+                <summary className="cursor-pointer rounded-lg font-medium text-slate-700 transition-colors duration-150 hover:text-ink">
                   Transcript ({item.transcript.length} lines)
                 </summary>
-                <div className="mt-2 space-y-1.5 rounded-md bg-slate-50 p-2.5">
+                <div className="mt-2 space-y-1.5 rounded-lg bg-slate-50 p-3 text-sm">
                   {item.transcript.map((line, idx) => (
                     <div key={`${item.interaction_id}-${idx}`}>
-                      <span className="font-semibold text-slate-800">
+                      <span className="font-semibold text-ink">
                         {line.role === 'agent' ? 'Agent:' : 'Customer:'}{' '}
                       </span>
                       <span className="text-slate-700">{line.text}</span>
