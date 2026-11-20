@@ -17,14 +17,23 @@ export function RiskCard({
   const headingId = useId()
   const historyPanelId = useId()
   const [expanded, setExpanded] = useState(false)
+  const [prevScore, setPrevScore] = useState<number | null>(risk?.score ?? null)
+  const [scoreChanged, setScoreChanged] = useState(false)
+
+  if (risk && prevScore !== null && risk.score !== prevScore) {
+    setPrevScore(risk.score)
+    setScoreChanged(true)
+  } else if (risk && prevScore === null) {
+    setPrevScore(risk.score)
+  }
 
   if (!risk) {
     return (
       <section
         aria-labelledby={headingId}
-        className="rounded-xl border border-slate-200 bg-white p-5 shadow-2xs"
+        className="card p-5"
       >
-        <h2 id={headingId} className="text-base font-semibold text-slate-900">
+        <h2 id={headingId} className="section-title">
           Risk assessment
         </h2>
         <div className="mt-3">
@@ -57,56 +66,63 @@ export function RiskCard({
   return (
     <section
       aria-labelledby={headingId}
-      className="rounded-xl border border-slate-200 bg-white p-5 shadow-2xs"
+      className="card p-5"
     >
       <div className="flex items-center justify-between gap-2">
-        <h2 id={headingId} className="text-base font-semibold text-slate-900">
+        <h2 id={headingId} className="section-title">
           Risk assessment
         </h2>
-        <RiskBadge band={risk.band} />
-      </div>
-
-      <div className="mt-3 flex items-baseline justify-between gap-2">
-        <span className="tabular text-3xl font-bold text-slate-900">
-          {pct(risk.score)}
-        </span>
-        <span className="text-xs text-slate-600">
+        <span className="text-[13px] text-slate-600">
           Method:{' '}
           {risk.method === 'rules_only' ? 'Rules only' : 'BigQuery ML + rules'}
         </span>
       </div>
 
+      <div className="mt-4 flex flex-wrap items-center gap-3">
+        <span
+          key={risk.score}
+          className={`text-6xl font-semibold tabular leading-none text-ink rounded-lg px-1.5 py-0.5 -mx-1.5 ${
+            scoreChanged ? 'motion-safe:animate-risk-flash' : ''
+          }`}
+        >
+          {pct(risk.score)}
+        </span>
+        <span className="inline-flex origin-left scale-110">
+          <RiskBadge band={risk.band} />
+        </span>
+      </div>
+
       {firstEntry !== null && (
-        <div className="mt-1.5 flex flex-wrap items-center gap-2 text-xs text-slate-600">
+        <div className="mt-2.5 flex flex-wrap items-center gap-2 text-sm text-slate-600">
           <span className="tabular">
             Was {pct(firstEntry.to_score)} {firstEntry.to_band}
           </span>
           <span
-            className={`tabular inline-flex items-center rounded-full border px-2 py-0.5 font-semibold ${deltaChipClass}`}
+            className={`tabular inline-flex items-center rounded-full border px-2.5 py-0.5 text-sm font-semibold ${deltaChipClass}`}
           >
             {deltaSign} pp ({deltaDirection})
           </span>
         </div>
       )}
 
-      <dl className="mt-2 flex gap-4 text-xs text-slate-700">
+      <dl className="mt-3 flex gap-4 text-sm text-slate-700">
         {risk.ml_score !== null && (
           <div>
             <dt className="inline text-slate-600">ML score: </dt>
-            <dd className="tabular inline font-semibold">
+            <dd className="tabular inline font-semibold text-ink">
               {pct(risk.ml_score)}
             </dd>
           </div>
         )}
         <div>
           <dt className="inline text-slate-600">Rules score: </dt>
-          <dd className="tabular inline font-semibold">
+          <dd className="tabular inline font-semibold text-ink">
             {pct(risk.rules_score)}
           </dd>
         </div>
       </dl>
 
-      <ol className="mt-4 space-y-2.5">
+      <ol className="mt-4 space-y-3">
         {sortedReasons.map((reason) => {
           const pts = Math.round(reason.weight * 100)
           const signed =
@@ -115,19 +131,19 @@ export function RiskCard({
           const isNegative = reason.weight < 0
 
           return (
-            <li key={reason.code} className="text-xs">
+            <li key={reason.code} className="text-[15px]">
               <div className="flex items-baseline justify-between gap-2">
-                <span className="text-slate-800">{reason.label}</span>
-                <span className="tabular shrink-0 font-semibold text-slate-900">
+                <span className="text-ink">{reason.label}</span>
+                <span className="tabular shrink-0 font-semibold text-ink">
                   {signed} pp{isNegative ? ' · lowers risk' : ''}
                 </span>
               </div>
               <div
                 aria-hidden="true"
-                className="mt-1 h-1.5 w-full overflow-hidden rounded-full bg-slate-100"
+                className="mt-1.5 h-1.5 w-full overflow-hidden rounded-full bg-slate-100"
               >
                 <div
-                  className={`h-full rounded-full ${isNegative ? 'bg-teal-600' : 'bg-amber-600'}`}
+                  className={`h-full rounded-full ${isNegative ? 'bg-neem' : 'bg-saffron'}`}
                   style={{ width: barWidth }}
                 />
               </div>
@@ -143,7 +159,7 @@ export function RiskCard({
             aria-expanded={expanded}
             aria-controls={historyPanelId}
             onClick={() => setExpanded((prev) => !prev)}
-            className="inline-flex items-center gap-1.5 rounded-xs text-xs font-semibold text-teal-800 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-700"
+            className="btn-secondary inline-flex items-center gap-1.5 transition-colors duration-150"
           >
             Risk history ({history.length})
           </button>
@@ -153,7 +169,7 @@ export function RiskCard({
         </div>
       )}
 
-      <p className="mt-4 border-t border-slate-100 pt-2.5 text-xs text-slate-600">
+      <p className="mt-4 border-t border-slate-100 pt-2.5 text-[13px] text-slate-600">
         AI explains. Merchant policy decides. Score updates as verified signals
         arrive; policy decides what happens next.
       </p>

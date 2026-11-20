@@ -6,10 +6,10 @@ export function ErrorNote({ error }: { error: Error }) {
   return (
     <div
       role="status"
-      className="flex items-center gap-2 rounded-lg border border-amber-200 bg-amber-50 px-3.5 py-2.5 text-sm text-amber-800"
+      className="flex items-center gap-2.5 rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-left text-sm text-amber-800"
     >
       <AlertTriangle className="h-4 w-4 shrink-0" aria-hidden="true" />
-      <span>Couldn&apos;t load: {error.message}</span>
+      <span className="text-base font-medium">Couldn&apos;t load: <span className="text-sm font-normal">{error.message}</span></span>
     </div>
   )
 }

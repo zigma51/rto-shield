@@ -11,14 +11,14 @@ function formatValue(item: ImpactItem) {
     : item.value.toLocaleString('en-IN')
 }
 
-/** Responsive grid of simulated impact metric cards with provenance labels. */
+/** Responsive grid of simulated impact metric tiles with provenance labels. */
 export function ImpactTiles({ items }: { items: ImpactItem[] }) {
   if (items.length === 0) {
     return <EmptyState title="No impact metrics available yet." />
   }
 
   return (
-    <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
+    <div className="card grid grid-cols-2 lg:grid-cols-3 divide-x divide-y divide-slate-200 overflow-hidden">
       {items.map((item) => {
         const isSimulated = item.label.startsWith('Simulated')
         const tagClasses = isSimulated
@@ -28,17 +28,17 @@ export function ImpactTiles({ items }: { items: ImpactItem[] }) {
         return (
           <article
             key={item.id}
-            className="rounded-xl border border-slate-200 bg-white p-5 shadow-2xs flex flex-col justify-between gap-3"
+            className="p-5 flex flex-col justify-between gap-3"
           >
             <div>
-              <h2 className="text-sm font-medium text-slate-700">{item.title}</h2>
-              <div className="mt-2 text-[32px] leading-none font-semibold tracking-tight text-slate-900 tabular">
+              <h2 className="text-sm font-medium text-slate-600">{item.title}</h2>
+              <div className="mt-2 text-3xl leading-none font-semibold text-ink tabular">
                 {formatValue(item)}
               </div>
             </div>
             <div>
               <span
-                className={`inline-flex items-center rounded-md border px-2 py-0.5 text-xs font-medium ${tagClasses}`}
+                className={`inline-flex items-center rounded-full border px-2.5 py-0.5 text-[13px] font-medium ${tagClasses}`}
               >
                 {item.label}
               </span>

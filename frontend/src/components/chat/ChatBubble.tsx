@@ -22,10 +22,10 @@ export function ChatBubble({ line }: ChatBubbleProps) {
   return (
     <div className={`flex ${isCustomer ? 'justify-end' : 'justify-start'}`}>
       <div
-        className={`max-w-[82%] rounded-2xl px-3.5 py-2.5 text-sm leading-relaxed shadow-xs ${
+        className={`max-w-[82%] rounded-xl px-3.5 py-2.5 text-base leading-relaxed ${
           isCustomer
-            ? 'rounded-br-sm bg-teal-700 text-white'
-            : 'rounded-bl-sm border border-slate-200 bg-white text-slate-800'
+            ? 'bg-neem text-white'
+            : 'border border-slate-200 bg-white text-ink'
         }`}
       >
         <div className="space-y-2 whitespace-pre-wrap break-words">
@@ -36,10 +36,10 @@ export function ChatBubble({ line }: ChatBubbleProps) {
                 href={part.value}
                 target="_blank"
                 rel="noreferrer"
-                className={`mt-1 inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-1 ${
+                className={`mt-1 inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-[13px] font-semibold transition-colors duration-150 ${
                   isCustomer
-                    ? 'bg-white text-teal-800 hover:bg-teal-50 focus-visible:ring-white'
-                    : 'bg-teal-700 text-white hover:bg-teal-800 focus-visible:ring-teal-700'
+                    ? 'bg-white text-neem-deep hover:bg-slate-50'
+                    : 'bg-neem text-white hover:bg-neem-deep'
                 }`}
               >
                 <span>Pay now (test payment page)</span>
@@ -51,8 +51,8 @@ export function ChatBubble({ line }: ChatBubbleProps) {
           )}
         </div>
         <div
-          className={`mt-1 flex items-center gap-1.5 text-[11px] ${
-            isCustomer ? 'justify-end text-teal-100' : 'justify-start text-slate-500'
+          className={`mt-1 flex items-center gap-1.5 text-[13px] tabular ${
+            isCustomer ? 'justify-end text-white/80' : 'justify-start text-slate-600'
           }`}
         >
           {timeLabel && <time dateTime={line.ts}>{timeLabel}</time>}

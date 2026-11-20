@@ -15,7 +15,10 @@ export function RiskHistory({ history }: { history: RiskChange[] }) {
   const entries = [...history].reverse()
 
   return (
-    <ol aria-label="Risk change history" className="mt-3 space-y-2.5">
+    <ol
+      aria-label="Risk change history"
+      className="mt-4 ml-2 border-l-2 border-slate-200 pl-5 space-y-4"
+    >
       {entries.map((entry, idx) => {
         const showFrom =
           entry.trigger !== 'ORDER_RECEIVED' &&
@@ -25,22 +28,26 @@ export function RiskHistory({ history }: { history: RiskChange[] }) {
         return (
           <li
             key={`${entry.at}-${entry.trigger}-${idx}`}
-            className="rounded-lg border border-slate-200 bg-slate-50/70 p-3 text-xs"
+            className="relative text-[15px]"
           >
+            <span
+              aria-hidden="true"
+              className="absolute -left-[26px] top-1.5 h-2.5 w-2.5 rounded-full border-2 border-white bg-neem"
+            />
             <div className="flex items-baseline justify-between gap-2">
-              <span className="font-semibold text-slate-900">
+              <span className="font-semibold text-ink">
                 {entry.trigger_label}
               </span>
               <time
                 dateTime={entry.at}
-                className="tabular shrink-0 text-slate-600"
+                className="tabular shrink-0 text-[13px] text-slate-600"
               >
                 {relTime(entry.at)}
               </time>
             </div>
 
             <div className="mt-1.5 flex flex-wrap items-center justify-between gap-2">
-              <div className="flex flex-wrap items-center gap-1.5 text-slate-800">
+              <div className="flex flex-wrap items-center gap-1.5 text-ink">
                 {showFrom && (
                   <>
                     <RiskBadge band={entry.from_band} />
@@ -56,7 +63,7 @@ export function RiskHistory({ history }: { history: RiskChange[] }) {
                   {pct(entry.to_score)}
                 </span>
               </div>
-              <span className="text-slate-600">
+              <span className="text-[13px] text-slate-600">
                 {entry.method === 'rules_only'
                   ? 'Rules only'
                   : 'BigQuery ML + rules'}
@@ -65,15 +72,15 @@ export function RiskHistory({ history }: { history: RiskChange[] }) {
 
             {entry.reasons_added.length > 0 && (
               <div className="mt-2">
-                <p className="font-medium text-slate-700">Added</p>
+                <p className="text-[13px] font-medium text-slate-600">Added</p>
                 <ul className="mt-1 space-y-1">
                   {entry.reasons_added.map((reason) => (
                     <li
                       key={`add-${reason.code}`}
-                      className="flex items-baseline justify-between gap-2 text-slate-800"
+                      className="flex items-baseline justify-between gap-2 text-ink"
                     >
                       <span>{reason.label}</span>
-                      <span className="tabular shrink-0 font-medium text-slate-900">
+                      <span className="tabular shrink-0 font-medium text-ink">
                         {formatReasonWeight(reason)}
                       </span>
                     </li>
@@ -84,7 +91,7 @@ export function RiskHistory({ history }: { history: RiskChange[] }) {
 
             {entry.reasons_removed.length > 0 && (
               <div className="mt-2">
-                <p className="font-medium text-slate-700">Removed</p>
+                <p className="text-[13px] font-medium text-slate-600">Removed</p>
                 <ul className="mt-1 space-y-1">
                   {entry.reasons_removed.map((reason) => (
                     <li
@@ -92,7 +99,7 @@ export function RiskHistory({ history }: { history: RiskChange[] }) {
                       className="flex items-baseline justify-between gap-2 text-slate-700"
                     >
                       <span>{reason.label}</span>
-                      <span className="tabular shrink-0 font-medium text-slate-800">
+                      <span className="tabular shrink-0 font-medium text-ink">
                         {formatReasonWeight(reason)}
                       </span>
                     </li>

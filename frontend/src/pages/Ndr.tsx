@@ -35,9 +35,9 @@ export function Ndr() {
   ]
 
   return (
-    <div className="space-y-5">
+    <div className="space-y-8">
       <header className="space-y-2">
-        <h1 className="text-2xl font-semibold tracking-tight text-slate-900">
+        <h1 className="page-title">
           Failed deliveries (NDR)
         </h1>
         <p className="text-sm text-slate-600">
@@ -47,10 +47,10 @@ export function Ndr() {
           {summaryChips.map((c) => (
             <span
               key={c.label}
-              className="inline-flex items-center gap-1.5 rounded-full border border-slate-200 bg-white px-3 py-1 text-xs font-medium text-slate-700"
+              className="inline-flex items-center gap-1.5 rounded-full border border-slate-200 bg-white px-3 py-1 text-[13px] font-medium text-slate-700"
             >
               <span>{c.label}:</span>
-              <span className="font-semibold text-slate-900 tabular">{c.count}</span>
+              <span className="font-semibold text-ink tabular">{c.count}</span>
             </span>
           ))}
         </div>
@@ -62,7 +62,7 @@ export function Ndr() {
         {data === null && !error ? (
           <div role="status" className="space-y-3">
             <span className="sr-only">Loading NDR cases</span>
-            <div className="h-48 animate-pulse rounded-xl bg-slate-200" />
+            <div className="h-48 rounded-xl bg-slate-200" />
           </div>
         ) : data !== null && ndrOrders.length === 0 ? (
           <EmptyState title="No failed deliveries yet. Open an order that is out for delivery and use the courier simulator to create one." />

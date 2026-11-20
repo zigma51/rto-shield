@@ -32,7 +32,7 @@ export function LiveTranscript({ lines, tools }: LiveTranscriptProps) {
   return (
     <div className="space-y-4">
       <div>
-        <h3 className="text-xs font-semibold uppercase tracking-wide text-slate-700">
+        <h3 className="text-sm font-semibold text-slate-700">
           Live transcript
         </h3>
         <div
@@ -50,15 +50,15 @@ export function LiveTranscript({ lines, tools }: LiveTranscriptProps) {
                   key={line.id}
                   className={
                     line.role === 'agent'
-                      ? 'rounded-lg bg-teal-50 px-3 py-2 text-slate-900'
-                      : 'rounded-lg bg-white px-3 py-2 text-slate-900 ring-1 ring-slate-200'
+                      ? 'rounded-lg bg-teal-50 px-3 py-2 text-ink'
+                      : 'rounded-lg bg-white px-3 py-2 text-ink ring-1 ring-slate-200'
                   }
                 >
                   <span
                     className={
                       line.role === 'agent'
                         ? 'mr-1.5 font-semibold text-teal-900'
-                        : 'mr-1.5 font-semibold text-slate-800'
+                        : 'mr-1.5 font-semibold text-ink'
                     }
                   >
                     {line.role === 'agent' ? 'Agent:' : 'Customer:'}
@@ -74,7 +74,7 @@ export function LiveTranscript({ lines, tools }: LiveTranscriptProps) {
 
       {tools.length > 0 && (
         <div>
-          <h3 className="text-xs font-semibold uppercase tracking-wide text-slate-700">
+          <h3 className="text-sm font-semibold text-slate-700">
             Actions taken
           </h3>
           <ul className="mt-2 space-y-1.5 text-sm">
@@ -96,7 +96,7 @@ export function LiveTranscript({ lines, tools }: LiveTranscriptProps) {
               return (
                 <li
                   key={item.id}
-                  className="flex items-start gap-2 rounded-lg border border-slate-200 bg-white px-3 py-2 text-slate-900"
+                  className="flex items-start gap-2 rounded-lg border border-slate-200 bg-white px-3 py-2 text-ink"
                 >
                   {item.ok ? (
                     <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-emerald-700" aria-hidden="true" />

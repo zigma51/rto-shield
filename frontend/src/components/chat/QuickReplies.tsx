@@ -21,7 +21,7 @@ export function QuickReplies({ replies, disabled, onSelect }: QuickRepliesProps)
           type="button"
           disabled={disabled}
           onClick={() => onSelect(label)}
-          className="rounded-full border border-teal-700 bg-teal-50 px-3 py-1 text-xs font-medium text-teal-800 transition-colors hover:bg-teal-100 disabled:cursor-not-allowed disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-700 focus-visible:ring-offset-1"
+          className="rounded-full border border-slate-300 bg-white px-4 py-2 text-[15px] font-medium text-ink transition-colors duration-150 hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-60"
         >
           {label}
         </button>
