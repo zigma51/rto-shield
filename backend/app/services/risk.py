@@ -187,7 +187,7 @@ def ml_score(order: Order) -> float | None:
     num_items = sum(item.qty for item in order.items)
 
     query = (
-        f"SELECT predicted_label_probs FROM ML.PREDICT("
+        f"SELECT predicted_label_rto_probs FROM ML.PREDICT("
         f"MODEL `{settings.gcp_project}.{settings.bq_dataset}.cod_risk_model`, "
         "(SELECT "
         "@payment_mode AS payment_mode, "
@@ -242,7 +242,11 @@ def ml_score(order: Order) -> float | None:
             logger.warning("order_id=%s event_type=RISK_SCORED bqml_error=EmptyResult", order.order_id)
             return None
         row = rows[0]
-        probs = row["predicted_label_probs"] if hasattr(row, "__getitem__") else row.predicted_label_probs
+        probs = (
+            row["predicted_label_rto_probs"]
+            if hasattr(row, "__getitem__")
+            else row.predicted_label_rto_probs
+        )
         for entry in probs or []:
             label = entry["label"] if hasattr(entry, "__getitem__") else entry.label
             if label == 1:
@@ -252,9 +256,10 @@ def ml_score(order: Order) -> float | None:
         return None
     except Exception as exc:
         logger.warning(
-            "order_id=%s event_type=RISK_SCORED bqml_error=%s",
+            "order_id=%s event_type=RISK_SCORED bqml_error=%s detail=%s",
             order.order_id,
             type(exc).__name__,
+            str(exc)[:200],
         )
         return None
 
