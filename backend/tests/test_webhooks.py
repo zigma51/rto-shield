@@ -25,16 +25,19 @@ def test_order_webhook_bad_signature(client: TestClient) -> None:
 
 
 def test_order_webhook_valid_first_time_and_duplicate(client: TestClient) -> None:
-    """Valid signature hits stub (501 in P0), and duplicate event_id returns 200 duplicate=True."""
+    """Valid signature creates an order (200), and duplicate event_id returns 200 duplicate=True."""
     payload = _sample_order("evt_dup_001")
 
-    # Note: A1 changes this first-time expectation from 501 to 200.
     first = signed_post(client, "/webhooks/orders", payload)
-    assert first.status_code == 501
-    assert first.json()["detail"] == "TODO(A1)"
+    assert first.status_code == 200
+    first_body = first.json()
+    assert first_body["order_id"].startswith("RS-")
+    assert first_body["state"] == "RECEIVED"
+    assert first_body["duplicate"] is False
 
     second = signed_post(client, "/webhooks/orders", payload)
     assert second.status_code == 200
     body = second.json()
     assert body["duplicate"] is True
+    assert body["order_id"] == first_body["order_id"]
     assert body["state"] == "RECEIVED"
