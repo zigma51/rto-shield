@@ -4,6 +4,7 @@ from collections.abc import Callable
 
 from fastapi import APIRouter, HTTPException
 
+from app.config import get_settings
 from app.models import (
     TranscriptAppend,
     VoiceEndRequest,
@@ -23,6 +24,14 @@ def _run_stub[T](fn: Callable[[], T]) -> T:
         return fn()
     except NotImplementedError as exc:
         raise HTTPException(status_code=501, detail=str(exc)) from exc
+
+
+@router.post("/api/voice/test-session")
+def create_voice_test_session() -> dict:
+    """Mint a temporary single-use Live API ephemeral token for Voice Lab."""
+    if not get_settings().gemini_api_key:
+        raise HTTPException(status_code=503, detail="GEMINI_API_KEY not set")
+    return voice.create_test_session()
 
 
 @router.post("/api/voice/session", response_model=VoiceSessionResponse)
