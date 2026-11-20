@@ -27,6 +27,7 @@ logger = logging.getLogger(__name__)
 _IST = timezone(timedelta(hours=5, minutes=30))
 _BQ_TIMEOUT_SECONDS = 3.0
 _RESCORE_BQ_TIMEOUT_SECONDS = 2.0
+_BAND_ORDER: dict[RiskBand, int] = {"LOW": 0, "MEDIUM": 1, "HIGH": 2, "VERY_HIGH": 3}
 _PAYMENT_BASELINES: dict[str, float] = {
     "COD": 0.25,
     "PARTIAL_COD": 0.12,
@@ -66,6 +67,16 @@ def band_for(score: float, thresholds: dict) -> RiskBand:
     if score < thresholds["very_high"]:
         return "HIGH"
     return "VERY_HIGH"
+
+
+def highest_band(order: Order) -> RiskBand:
+    """Return the highest risk band seen across current risk and risk_history, or LOW."""
+    bands: list[RiskBand] = [c.to_band for c in order.risk_history]
+    if order.risk is not None:
+        bands.append(order.risk.band)
+    if not bands:
+        return "LOW"
+    return max(bands, key=lambda b: _BAND_ORDER[b])
 
 
 def compute_rules(order: Order) -> tuple[float, list[RiskReason]]:

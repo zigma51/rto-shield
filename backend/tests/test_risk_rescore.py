@@ -405,3 +405,77 @@ def test_8_failure_isolation_never_breaks_tool_call(
         "VOICE",
     )
     assert tool_res.ok is True
+
+
+def test_9_cod_release_uses_highest_band_when_high_disallowed(
+    client: TestClient,
+) -> None:
+    """Lowering live band below HIGH does not auto-approve COD when policy disallows HIGH COD."""
+    repo = get_repo()
+    strict_policy = DEFAULT_POLICY.model_copy(
+        deep=True,
+        update={"allow_cod_bands": ["LOW", "MEDIUM"]},
+    )
+    repo.save_policy(strict_policy)
+
+    order_id = _ingest_priya_order(client, "strict_cod")
+
+    r_addr = executor.execute(
+        repo,
+        order_id,
+        None,
+        "update_address",
+        {
+            "flat_house": "12",
+            "building": "Ganesh Residency",
+            "landmark": "Ganesh temple",
+            "locality": "Kothrud",
+            "city": "Pune",
+            "pincode": "411038",
+            "customer_confirmed_readback": True,
+        },
+        "VOICE",
+    )
+    assert r_addr.ok is True
+
+    r_intent = executor.execute(
+        repo,
+        order_id,
+        None,
+        "confirm_intent",
+        {"confirmed": True},
+        "VOICE",
+    )
+    assert r_intent.ok is True
+
+    mid = repo.get_order(order_id)
+    assert mid is not None and mid.risk is not None
+    assert mid.risk.band in ("LOW", "MEDIUM")
+    assert mid.state != "READY_TO_SHIP"
+    assert mid.payment.status != "COD_APPROVED"
+
+    offer_res = executor.execute(
+        repo, order_id, None, "send_prepaid_offer", {"offer_id": "PREPAID100"}, "VOICE"
+    )
+    assert offer_res.ok is True
+    with_link = repo.get_order(order_id)
+    assert with_link is not None and with_link.payment.link_id is not None
+
+    pay_resp = signed_post(
+        client,
+        "/webhooks/payment",
+        {
+            "event_id": "evt_pay_strict_cod",
+            "link_id": with_link.payment.link_id,
+            "status": "SUCCESS",
+            "amount_inr": int(offer_res.data["amount_inr"]),
+            "ts": now_iso(),
+        },
+        secret="dev-pay-secret",
+    )
+    assert pay_resp.status_code == 200
+    assert pay_resp.json()["payment_status"] == "PAID"
+
+    final_order = repo.get_order(order_id)
+    assert final_order is not None
+    assert final_order.state == "READY_TO_SHIP"

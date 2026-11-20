@@ -404,11 +404,7 @@ def _tool_send_prepaid_offer(
         )
 
     offer = next((o for o in policy.offers if o.offer_id == offer_id), None)
-    eligible_band = max(
-        [order.risk.band, *(c.to_band for c in order.risk_history)],
-        key=lambda b: _BAND_ORDER[b],
-    )
-    if offer is None or _BAND_ORDER[eligible_band] < _BAND_ORDER[offer.min_band]:
+    if offer is None or _BAND_ORDER[risk.highest_band(order)] < _BAND_ORDER[offer.min_band]:
         return _block(
             repo,
             order,

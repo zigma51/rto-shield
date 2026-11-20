@@ -155,7 +155,7 @@ export function RiskCard({
 
       <p className="mt-4 border-t border-slate-100 pt-2.5 text-xs text-slate-600">
         AI explains. Merchant policy decides. Score updates as verified signals
-        arrive; routing does not change automatically.
+        arrive; policy decides what happens next.
       </p>
     </section>
   )
