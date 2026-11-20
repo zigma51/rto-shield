@@ -397,6 +397,13 @@ def rescore(
             return old
 
         new = _compute_assessment(order, policy, timeout=_RESCORE_BQ_TIMEOUT_SECONDS)
+        if trigger in {"NDR_RECEIVED", "PAYMENT_FAILED", "INTENT_DECLINED"} and new.score < old.score:
+            new = new.model_copy(
+                update={
+                    "score": old.score,
+                    "band": band_for(old.score, policy.thresholds),
+                }
+            )
         new_codes = {r.code for r in new.reasons}
         changed = (new.score != old.score) or (new.band != old.band) or (new_codes != old_codes)
         if not changed:

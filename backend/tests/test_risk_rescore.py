@@ -479,3 +479,75 @@ def test_9_cod_release_uses_highest_band_when_high_disallowed(
     final_order = repo.get_order(order_id)
     assert final_order is not None
     assert final_order.state == "READY_TO_SHIP"
+
+
+def _make_low_rules_order_with_stored_medium_risk(client: TestClient, suffix: str) -> str:
+    """Create an order whose recomputed rules score is < 0.60 but stored risk is MEDIUM 0.60."""
+    order_id = _ingest_priya_order(client, suffix)
+    repo = get_repo()
+    r_addr = executor.execute(
+        repo,
+        order_id,
+        None,
+        "update_address",
+        {
+            "flat_house": "12",
+            "building": "Ganesh Residency",
+            "landmark": "Ganesh temple",
+            "locality": "Kothrud",
+            "city": "Pune",
+            "pincode": "411038",
+            "customer_confirmed_readback": True,
+        },
+        "VOICE",
+    )
+    assert r_addr.ok is True
+    order = repo.get_order(order_id)
+    assert order is not None and order.risk is not None
+    assert order.risk.score < 0.60
+    order.risk = order.risk.model_copy(update={"score": 0.60, "band": "MEDIUM"})
+    repo.save_order(order)
+    return order_id
+
+
+def test_adverse_ndr_received_cannot_lower_risk(client: TestClient) -> None:
+    """NDR_RECEIVED must never lower stored risk score or band when recomputed score is lower."""
+    order_id = _make_low_rules_order_with_stored_medium_risk(client, "adverse_ndr")
+    repo = get_repo()
+
+    updated = risk.rescore(
+        repo,
+        order_id,
+        "NDR_RECEIVED",
+        "NDR received",
+        "courier_reported",
+    )
+    assert updated is not None
+    assert updated.score >= 0.60
+    assert updated.band != "LOW"
+
+    stored = repo.get_order(order_id)
+    assert stored is not None and stored.risk is not None
+    assert stored.risk.score >= 0.60
+    assert stored.risk.band != "LOW"
+
+
+def test_non_adverse_address_updated_may_still_lower_risk(client: TestClient) -> None:
+    """ADDRESS_UPDATED may still lower risk score when recomputed rules score is lower."""
+    order_id = _make_low_rules_order_with_stored_medium_risk(client, "addr_down")
+    repo = get_repo()
+
+    updated = risk.rescore(
+        repo,
+        order_id,
+        "ADDRESS_UPDATED",
+        "Address updated",
+        "customer_reported",
+    )
+    assert updated is not None
+    assert updated.score < 0.60
+
+    stored = repo.get_order(order_id)
+    assert stored is not None and stored.risk is not None
+    assert stored.risk.score < 0.60
+
