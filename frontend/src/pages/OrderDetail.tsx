@@ -4,6 +4,7 @@ import { useCallback, useId, useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import { AddressCard } from '../components/AddressCard'
 import { CallPanelSlot } from '../components/CallPanelSlot'
+import { CourierSimCard } from '../components/CourierSimCard'
 import { ErrorNote } from '../components/ErrorNote'
 import { InteractionList } from '../components/InteractionList'
 import { Money } from '../components/Money'
@@ -151,6 +152,7 @@ export function OrderDetail() {
           <AddressCard address={order.address} status={order.address_status} />
           <RiskCard risk={order.risk} />
           <OrderActions order={order} busy={busy} onAction={handleAction} />
+          <CourierSimCard order={order} onChanged={refresh} />
         </div>
 
         <div className="space-y-5 lg:col-span-2">

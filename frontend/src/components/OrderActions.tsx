@@ -70,35 +70,37 @@ export function OrderActions({ order, busy, onAction }: {
     }
   }
 
+  const applicable = ACTIONS.filter((def) => def.disabledReason(order) === null)
+  const stateWords = order.state.replaceAll('_', ' ').toLowerCase()
+
   return (
     <section aria-labelledby={headingId} className="rounded-xl border border-slate-200 bg-white p-5 shadow-2xs">
       <h2 id={headingId} className="text-base font-semibold text-slate-900">Merchant actions</h2>
-      <div className="mt-3 flex flex-col gap-2">
-        {ACTIONS.map((def) => {
-          const reason = def.disabledReason(order)
-          const disabled = busy || reason !== null
-          const tone = disabled
-            ? 'cursor-not-allowed border-slate-200 bg-slate-100 text-slate-500'
-            : def.action === 'CANCEL'
+      {applicable.length === 0 ? (
+        <p className="mt-3 text-sm text-slate-600">
+          No merchant actions are available while the order is {stateWords}.
+        </p>
+      ) : (
+        <div className="mt-3 flex flex-col gap-2">
+          {applicable.map((def) => {
+            const tone = def.action === 'CANCEL'
               ? 'border-red-300 bg-white text-red-800 hover:bg-red-50'
               : 'border-slate-300 bg-white text-slate-800 hover:bg-slate-50'
-          return (
-            <div key={def.action}>
+            return (
               <button
+                key={def.action}
                 type="button"
-                disabled={disabled}
+                disabled={busy}
                 aria-busy={busy}
-                title={reason ?? undefined}
                 onClick={() => (def.confirmTitle ? setPending(def) : void runAction(def))}
-                className={`w-full rounded-lg border px-3.5 py-2 text-left text-sm font-medium focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-700 ${tone}`}
+                className={`w-full rounded-lg border px-3.5 py-2 text-left text-sm font-medium disabled:cursor-not-allowed disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-700 ${tone}`}
               >
                 {def.label}
               </button>
-              {reason && <p className="mt-0.5 text-xs text-slate-600">{reason}</p>}
-            </div>
-          )
-        })}
-      </div>
+            )
+          })}
+        </div>
+      )}
       <div aria-live="polite" className="mt-3 text-xs font-medium text-teal-800">{doneText}</div>
       {actionErr && <div className="mt-2"><ErrorNote error={actionErr} /></div>}
       <ConfirmDialog
