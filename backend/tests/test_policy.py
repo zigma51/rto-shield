@@ -178,7 +178,8 @@ def test_apply_ready_rule_cod_allowed_transitions_to_ready() -> None:
         address_status="VERIFIED",
     )
 
-    updated = policy_svc.apply_ready_rule(repo, order, DEFAULT_POLICY)
+    policy = DEFAULT_POLICY.model_copy(update={"allow_cod_bands": ["LOW", "MEDIUM", "HIGH"]})
+    updated = policy_svc.apply_ready_rule(repo, order, policy)
 
     assert updated.state == "READY_TO_SHIP"
     assert updated.payment.status == "COD_APPROVED"
@@ -201,7 +202,8 @@ def test_apply_ready_rule_paid_very_high_transitions_to_ready() -> None:
         address_status="CORRECTED",
     )
 
-    updated = policy_svc.apply_ready_rule(repo, order, DEFAULT_POLICY)
+    policy = DEFAULT_POLICY.model_copy(update={"allow_cod_bands": ["LOW", "MEDIUM", "HIGH"]})
+    updated = policy_svc.apply_ready_rule(repo, order, policy)
 
     assert updated.state == "READY_TO_SHIP"
     assert updated.payment.status == "PAID"
@@ -218,7 +220,8 @@ def test_apply_ready_rule_declined_cancels_without_invented_event() -> None:
         intent_status="DECLINED",
     )
 
-    updated = policy_svc.apply_ready_rule(repo, order, DEFAULT_POLICY)
+    policy = DEFAULT_POLICY.model_copy(update={"allow_cod_bands": ["LOW", "MEDIUM", "HIGH"]})
+    updated = policy_svc.apply_ready_rule(repo, order, policy)
 
     assert updated.state == "CANCELLED"
     assert repo.list_events(order.order_id) == []

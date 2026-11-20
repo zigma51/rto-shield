@@ -144,6 +144,10 @@ def test_haan_confirms_and_nahi_chahiye_cancels(client: TestClient) -> None:
 
 def test_keep_cod_allowed_on_high_blocked_on_very_high(client: TestClient) -> None:
     """'cod' succeeds on HIGH and is POLICY_BLOCKED on VERY_HIGH."""
+    repo = get_repo()
+    repo.save_policy(
+        repo.get_policy("kesar-demo").model_copy(update={"allow_cod_bands": ["LOW", "MEDIUM", "HIGH"]})
+    )
     high_order = _build_order(order_id="RS-3004", band="HIGH", state="AWAITING_CALL")
     resp_high = client.post(f"/api/orders/{high_order.order_id}/messages", json={"text": "cod"})
     assert resp_high.status_code == 200

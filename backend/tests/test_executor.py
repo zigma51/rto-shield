@@ -94,6 +94,9 @@ def _make_order(
 def test_confirm_intent_true_and_false() -> None:
     """confirm_intent(true) triggers READY_TO_SHIP + COD_APPROVED; false triggers CANCELLED."""
     repo = get_repo()
+    repo.save_policy(
+        repo.get_policy("kesar-demo").model_copy(update={"allow_cod_bands": ["LOW", "MEDIUM", "HIGH"]})
+    )
     order = _make_order(
         repo,
         order_id="RS-9101",
@@ -393,6 +396,9 @@ def test_closed_order_unknown_tool_and_invalid_args() -> None:
 def test_other_tools_and_api_endpoint(client: TestClient) -> None:
     """Remaining tools succeed and POST /api/tools/confirm_intent returns a valid ToolResult."""
     repo = get_repo()
+    repo.save_policy(
+        repo.get_policy("kesar-demo").model_copy(update={"allow_cod_bands": ["LOW", "MEDIUM", "HIGH"]})
+    )
     order = _make_order(repo, order_id="RS-9701", state="AWAITING_CALL", band="HIGH")
     interaction = Interaction(
         interaction_id="int_wa_01",
