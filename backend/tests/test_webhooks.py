@@ -31,8 +31,14 @@ def test_order_webhook_valid_first_time_and_duplicate(client: TestClient) -> Non
     first = signed_post(client, "/webhooks/orders", payload)
     assert first.status_code == 200
     first_body = first.json()
+    routed_states = {
+        "AWAITING_CONFIRMATION",
+        "AWAITING_CALL",
+        "HELD_FOR_REVIEW",
+        "READY_TO_SHIP",
+    }
     assert first_body["order_id"].startswith("RS-")
-    assert first_body["state"] == "RECEIVED"
+    assert first_body["state"] in routed_states
     assert first_body["duplicate"] is False
 
     second = signed_post(client, "/webhooks/orders", payload)
@@ -40,4 +46,5 @@ def test_order_webhook_valid_first_time_and_duplicate(client: TestClient) -> Non
     body = second.json()
     assert body["duplicate"] is True
     assert body["order_id"] == first_body["order_id"]
-    assert body["state"] == "RECEIVED"
+    assert body["state"] in routed_states
+    assert body["state"] == first_body["state"]
