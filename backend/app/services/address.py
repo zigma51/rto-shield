@@ -157,6 +157,22 @@ def apply_checks(addr: Address) -> Address:
     )
 
 
+def _extract_city_from_text(text: str, pincodes: dict) -> str | None:
+    """Find the longest known city name in text on word boundaries, case-insensitively."""
+    known_cities: set[str] = set(_CITY_ALIASES.keys()) | set(_CITY_ALIASES.values())
+    for entry in pincodes.values():
+        if isinstance(entry, dict) and entry.get("city"):
+            cleaned = str(entry["city"]).strip()
+            if cleaned:
+                known_cities.add(cleaned)
+
+    for candidate in sorted(known_cities, key=len, reverse=True):
+        match = re.search(rf"\b{re.escape(candidate)}\b", text, re.IGNORECASE)
+        if match:
+            return match.group(0)
+    return None
+
+
 def regex_extract(raw: str, city: str | None = None, pincode: str | None = None) -> Address:
     """Deterministic regex fallback for extracting Indian delivery address fields."""
     text = raw or ""
@@ -193,9 +209,12 @@ def regex_extract(raw: str, city: str | None = None, pincode: str | None = None)
         if extracted_street is None and _STREET_RE.search(seg):
             extracted_street = seg
 
+    pincodes = load_pincodes()
     resolved_city = _clean_opt(city)
+    if not resolved_city:
+        resolved_city = _extract_city_from_text(text, pincodes)
     if not resolved_city and extracted_pincode:
-        entry = load_pincodes().get(extracted_pincode)
+        entry = pincodes.get(extracted_pincode)
         if isinstance(entry, dict) and entry.get("city"):
             resolved_city = _clean_opt(str(entry["city"]))
 

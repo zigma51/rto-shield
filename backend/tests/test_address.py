@@ -125,3 +125,17 @@ def test_address_analyze_endpoint_fallback(monkeypatch) -> None:
         assert parsed.completeness_score == 0.5
     finally:
         get_settings.cache_clear()
+
+
+def test_regex_fallback_case_11_detects_pincode_city_mismatch(monkeypatch) -> None:
+    """Regex fallback extracts city from raw text before pincode lookup so mismatch is caught."""
+    monkeypatch.setattr(address, "generate_json", lambda *args, **kwargs: None)
+    monkeypatch.setattr(
+        address,
+        "load_pincodes",
+        lambda: {"411001": {"city": "Pune", "state": "Maharashtra", "rto_tier": 0}},
+    )
+    case_11 = _load_eval_cases()[10]
+    result = address.analyze(case_11["raw"], None, None)
+    assert result.city == "Mumbai"
+    assert "PINCODE_CITY_MISMATCH" in result.issues
