@@ -11,6 +11,7 @@ import {
   Truck,
 } from 'lucide-react'
 import { DemoBanner } from './DemoBanner'
+import { DemoControls } from './DemoControls'
 
 const navItems = [
   { to: '/', label: 'Overview', icon: LayoutDashboard, end: true },
@@ -45,7 +46,9 @@ export function Layout({ children }: { children: ReactNode }) {
             </span>
           </div>
         </div>
-        <div aria-label="Demo controls" className="flex items-center gap-2" />
+        <div aria-label="Demo controls" className="flex items-center gap-2">
+          <DemoControls />
+        </div>
       </header>
 
       <DemoBanner />
