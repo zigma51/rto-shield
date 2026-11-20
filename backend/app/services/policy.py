@@ -7,7 +7,7 @@ import logging
 
 from app.models import MerchantPolicy, Order, OrderState
 from app.repo.base import Repo
-from app.services import timeline, whatsapp
+from app.services import risk, timeline, whatsapp
 
 logger = logging.getLogger(__name__)
 
@@ -118,7 +118,7 @@ def apply_ready_rule(repo: Repo, order: Order, policy: MerchantPolicy) -> Order:
     cod_allowed = (
         order.payment.mode == "COD"
         and order.risk is not None
-        and order.risk.band in policy.allow_cod_bands
+        and risk.highest_band(order) in policy.allow_cod_bands
     )
     payment_ok = order.payment.status == "PAID" or cod_allowed
     ready = (

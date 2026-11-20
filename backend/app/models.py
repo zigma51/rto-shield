@@ -139,6 +139,24 @@ class NdrCase(BaseModel):
     early_rto_requested: bool = False
 
 
+class RiskChange(BaseModel):
+    """One entry in an order's risk history."""
+
+    at: str
+    trigger: str
+    trigger_label: str
+    source: Source
+    from_score: float | None = None
+    from_band: RiskBand | None = None
+    to_score: float
+    to_band: RiskBand
+    method: str
+    ml_score: float | None = None
+    rules_score: float
+    reasons_added: list[RiskReason] = Field(default_factory=list)
+    reasons_removed: list[RiskReason] = Field(default_factory=list)
+
+
 class Order(BaseModel):
     """Single source-of-truth order record."""
 
@@ -155,6 +173,7 @@ class Order(BaseModel):
     address_status: AddressStatus
     intent_status: IntentStatus = "UNKNOWN"
     risk: RiskAssessment | None = None
+    risk_history: list[RiskChange] = Field(default_factory=list)
     next_action: str | None = None
     ndr_case: NdrCase | None = None
     courier_awb: str | None = None

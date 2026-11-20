@@ -4,7 +4,7 @@ import logging
 
 from app.models import CourierEvent, NdrCase, Order
 from app.repo.base import Repo
-from app.services import timeline
+from app.services import risk, timeline
 from app.services.demo_templates import DEFAULT_POLICY
 
 logger = logging.getLogger(__name__)
@@ -178,6 +178,13 @@ def handle_courier_event(repo: Repo, event: CourierEvent, simulated: bool) -> Or
             order.order_id,
             order.attempt_count,
             reason,
+        )
+        risk.rescore(
+            repo,
+            order.order_id,
+            "NDR_RECEIVED",
+            "Delivery attempt failed",
+            "courier_reported",
         )
 
         order = repo.get_order(order.order_id) or order

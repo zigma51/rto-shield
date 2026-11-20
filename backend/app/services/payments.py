@@ -10,7 +10,7 @@ from app.config import get_settings
 from app.models import Offer, Order, PaymentEvent, PaymentWebhookResponse
 from app.repo.base import Repo
 from app.services import policy as policy_service
-from app.services import timeline
+from app.services import risk, timeline
 from app.services.demo_templates import DEFAULT_POLICY
 
 logger = logging.getLogger(__name__)
@@ -81,6 +81,7 @@ def apply_callback(repo: Repo, event: PaymentEvent) -> PaymentWebhookResponse:
         repo.save_order(order)
         link["status"] = "FAILED"
         repo.save_payment_link(link)
+        risk.rescore(repo, order.order_id, "PAYMENT_FAILED", "Payment failed", "system_observed")
         return PaymentWebhookResponse(ok=True, payment_status="FAILED")
 
     if event.amount_inr != link["amount_inr"]:
@@ -125,6 +126,7 @@ def apply_callback(repo: Repo, event: PaymentEvent) -> PaymentWebhookResponse:
         event.link_id,
         link["amount_inr"],
     )
+    risk.rescore(repo, order.order_id, "PAYMENT_CONFIRMED", "Payment confirmed", "system_observed")
 
     fresh_order = repo.get_order(order.order_id) or order
     policy_service.apply_ready_rule(repo, fresh_order, merchant_policy)
