@@ -268,7 +268,9 @@ def test_score_blends_ml_and_rules_when_bqml_succeeds(monkeypatch: pytest.Monkey
     class _FakeJob:
         def result(self, timeout: float | None = None):
             assert timeout == 3.0
-            return [{"predicted_label_probs": [{"label": 0, "prob": 0.2}, {"label": 1, "prob": 0.8}]}]
+            return [
+                {"predicted_label_rto_probs": [{"label": 0, "prob": 0.2}, {"label": 1, "prob": 0.8}]}
+            ]
 
     class _FakeClient:
         def __init__(self, project: str | None = None) -> None:
@@ -297,3 +299,32 @@ def test_score_blends_ml_and_rules_when_bqml_succeeds(monkeypatch: pytest.Monkey
     assert assessment.band == "HIGH"
     assert assessment.method == "bqml+rules"
     assert assessment.model_version == "cod_risk_model"
+
+
+def test_ml_score_reads_predicted_label_rto_probs(monkeypatch: pytest.MonkeyPatch) -> None:
+    """ml_score extracts label 1 probability from predicted_label_rto_probs."""
+    monkeypatch.setattr(
+        risk,
+        "get_settings",
+        lambda: Settings(use_bqml=True, gcp_project="demo-proj", bq_dataset="rto_shield"),
+    )
+
+    class _FakeJob:
+        def result(self, timeout: float | None = None):
+            _ = timeout
+            return [
+                {"predicted_label_rto_probs": [{"label": 0, "prob": 0.3}, {"label": 1, "prob": 0.7}]}
+            ]
+
+    class _FakeClient:
+        def __init__(self, project: str | None = None) -> None:
+            _ = project
+
+        def query(self, query: str, job_config=None, timeout: float | None = None):
+            _ = (job_config, timeout)
+            assert "SELECT predicted_label_rto_probs FROM ML.PREDICT(" in query
+            return _FakeJob()
+
+    monkeypatch.setattr(risk.bigquery, "Client", _FakeClient)
+    order = _make_order()
+    assert risk.ml_score(order) == 0.7
