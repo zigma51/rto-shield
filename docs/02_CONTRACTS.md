@@ -78,6 +78,21 @@ class RiskAssessment(BaseModel):
     model_version: str | None = None
     scored_at: str
 
+class RiskChange(BaseModel):
+    at: str
+    trigger: str                  # ORDER_RECEIVED | INTENT_CONFIRMED | INTENT_DECLINED | ADDRESS_UPDATED | PAYMENT_CONFIRMED | PAYMENT_FAILED | NDR_RECEIVED | NDR_STATEMENT_RECORDED
+    trigger_label: str
+    source: Source
+    from_score: float | None = None
+    from_band: RiskBand | None = None
+    to_score: float
+    to_band: RiskBand
+    method: str
+    ml_score: float | None = None
+    rules_score: float
+    reasons_added: list[RiskReason] = []
+    reasons_removed: list[RiskReason] = []
+
 class Order(BaseModel):
     order_id: str                 # our id "RS-1042"
     merchant_id: str              # "kesar-demo"
@@ -92,6 +107,7 @@ class Order(BaseModel):
     address_status: AddressStatus
     intent_status: IntentStatus = "UNKNOWN"
     risk: RiskAssessment | None = None
+    risk_history: list[RiskChange] = []
     next_action: str | None = None    # human hint e.g. "Call customer (HIGH risk)"
     ndr_case: "NdrCase | None" = None
     courier_awb: str | None = None
@@ -184,7 +200,7 @@ NDR --attempt_count >= early_rto_after_attempts AND no customer response AND ear
 ```
 
 ## 4. Timeline event types (`TimelineEvent.type`)
-`ORDER_RECEIVED, DUPLICATE_IGNORED, ADDRESS_ANALYZED, RISK_SCORED, ROUTED, WHATSAPP_SENT, WHATSAPP_RECEIVED, CALL_STARTED, CALL_ENDED, INTENT_CONFIRMED, INTENT_DECLINED, ADDRESS_UPDATED, OFFER_SENT, COD_PREFERRED, PAYMENT_LINK_CREATED, PAYMENT_CALLBACK, PAYMENT_CONFIRMED, COD_APPROVED, READY_TO_SHIP, HELD_FOR_REVIEW, MERCHANT_OVERRIDE, SHIPPED, OUT_FOR_DELIVERY, NDR_RECEIVED, NDR_STATEMENT_RECORDED, DISPUTE_FILED, REATTEMPT_REQUESTED, EARLY_RTO_REQUESTED, DELIVERED, RTO_INITIATED, POLICY_BLOCKED, HANDOFF_REQUESTED, ESCALATED`
+`ORDER_RECEIVED, DUPLICATE_IGNORED, ADDRESS_ANALYZED, RISK_SCORED, RISK_RESCORED, ROUTED, WHATSAPP_SENT, WHATSAPP_RECEIVED, CALL_STARTED, CALL_ENDED, INTENT_CONFIRMED, INTENT_DECLINED, ADDRESS_UPDATED, OFFER_SENT, COD_PREFERRED, PAYMENT_LINK_CREATED, PAYMENT_CALLBACK, PAYMENT_CONFIRMED, COD_APPROVED, READY_TO_SHIP, HELD_FOR_REVIEW, MERCHANT_OVERRIDE, SHIPPED, OUT_FOR_DELIVERY, NDR_RECEIVED, NDR_STATEMENT_RECORDED, DISPUTE_FILED, REATTEMPT_REQUESTED, EARLY_RTO_REQUESTED, DELIVERED, RTO_INITIATED, POLICY_BLOCKED, HANDOFF_REQUESTED, ESCALATED`
 
 `POLICY_BLOCKED` is important: when a tool is refused, log it (detail has `tool`, `reason`). Judges love seeing guardrails fire.
 

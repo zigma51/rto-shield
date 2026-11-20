@@ -1,13 +1,22 @@
 // OWNER: B
-import { useId } from 'react'
+import { useId, useState } from 'react'
 import { pct } from '../lib/format'
-import type { RiskAssessment } from '../lib/types'
+import type { RiskAssessment, RiskChange } from '../lib/types'
 import { EmptyState } from './EmptyState'
 import { RiskBadge } from './RiskBadge'
+import { RiskHistory } from './RiskHistory'
 
-/** Displays the COD risk score, scoring method, and weighted risk reasons. */
-export function RiskCard({ risk }: { risk: RiskAssessment | null }) {
+/** Displays the COD risk score, scoring method, weighted risk reasons, and live history. */
+export function RiskCard({
+  risk,
+  history = [],
+}: {
+  risk: RiskAssessment | null
+  history?: RiskChange[]
+}) {
   const headingId = useId()
+  const historyPanelId = useId()
+  const [expanded, setExpanded] = useState(false)
 
   if (!risk) {
     return (
@@ -28,6 +37,22 @@ export function RiskCard({ risk }: { risk: RiskAssessment | null }) {
   const sortedReasons = [...risk.reasons].sort(
     (a, b) => Math.abs(b.weight) - Math.abs(a.weight),
   )
+  const hasMultipleHistory = history.length > 1
+  const firstEntry = hasMultipleHistory ? history[0] : null
+  const deltaPp =
+    firstEntry !== null
+      ? Math.round((risk.score - firstEntry.to_score) * 100)
+      : 0
+  const deltaSign =
+    deltaPp > 0 ? `+${deltaPp}` : deltaPp < 0 ? `−${Math.abs(deltaPp)}` : '0'
+  const deltaDirection =
+    deltaPp < 0 ? 'lowers' : deltaPp > 0 ? 'raises' : 'unchanged'
+  const deltaChipClass =
+    deltaPp < 0
+      ? 'border-teal-200 bg-teal-50 text-teal-800'
+      : deltaPp > 0
+        ? 'border-amber-200 bg-amber-50 text-amber-800'
+        : 'border-slate-200 bg-slate-100 text-slate-700'
 
   return (
     <section
@@ -50,6 +75,19 @@ export function RiskCard({ risk }: { risk: RiskAssessment | null }) {
           {risk.method === 'rules_only' ? 'Rules only' : 'BigQuery ML + rules'}
         </span>
       </div>
+
+      {firstEntry !== null && (
+        <div className="mt-1.5 flex flex-wrap items-center gap-2 text-xs text-slate-600">
+          <span className="tabular">
+            Was {pct(firstEntry.to_score)} {firstEntry.to_band}
+          </span>
+          <span
+            className={`tabular inline-flex items-center rounded-full border px-2 py-0.5 font-semibold ${deltaChipClass}`}
+          >
+            {deltaSign} pp ({deltaDirection})
+          </span>
+        </div>
+      )}
 
       <dl className="mt-2 flex gap-4 text-xs text-slate-700">
         {risk.ml_score !== null && (
@@ -98,8 +136,26 @@ export function RiskCard({ risk }: { risk: RiskAssessment | null }) {
         })}
       </ol>
 
+      {hasMultipleHistory && (
+        <div className="mt-4 border-t border-slate-100 pt-3">
+          <button
+            type="button"
+            aria-expanded={expanded}
+            aria-controls={historyPanelId}
+            onClick={() => setExpanded((prev) => !prev)}
+            className="inline-flex items-center gap-1.5 rounded-xs text-xs font-semibold text-teal-800 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-700"
+          >
+            Risk history ({history.length})
+          </button>
+          <div id={historyPanelId} hidden={!expanded}>
+            {expanded && <RiskHistory history={history} />}
+          </div>
+        </div>
+      )}
+
       <p className="mt-4 border-t border-slate-100 pt-2.5 text-xs text-slate-600">
-        AI explains. Merchant policy decides.
+        AI explains. Merchant policy decides. Score updates as verified signals
+        arrive; routing does not change automatically.
       </p>
     </section>
   )

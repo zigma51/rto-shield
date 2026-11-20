@@ -9,14 +9,24 @@ from datetime import UTC, datetime, timedelta, timezone
 from google.cloud import bigquery
 
 from app.config import get_settings
-from app.models import MerchantPolicy, Order, RiskAssessment, RiskBand, RiskReason
+from app.models import (
+    MerchantPolicy,
+    Order,
+    RiskAssessment,
+    RiskBand,
+    RiskChange,
+    RiskReason,
+    Source,
+)
 from app.services import address as address_svc
 from app.services import timeline
+from app.services.demo_templates import DEFAULT_POLICY
 
 logger = logging.getLogger(__name__)
 
 _IST = timezone(timedelta(hours=5, minutes=30))
 _BQ_TIMEOUT_SECONDS = 3.0
+_RESCORE_BQ_TIMEOUT_SECONDS = 2.0
 _PAYMENT_BASELINES: dict[str, float] = {
     "COD": 0.25,
     "PARTIAL_COD": 0.12,
@@ -157,6 +167,59 @@ def compute_rules(order: Order) -> tuple[float, list[RiskReason]]:
                 )
             )
 
+    if order.intent_status == "CONFIRMED" and not is_prepaid:
+        reasons.append(
+            RiskReason(
+                code="INTENT_CONFIRMED",
+                label="Customer confirmed the order",
+                weight=-0.10,
+            )
+        )
+    elif order.intent_status == "DECLINED":
+        reasons.append(
+            RiskReason(
+                code="INTENT_DECLINED",
+                label="Customer declined the order",
+                weight=0.20,
+            )
+        )
+
+    if order.address_status == "CORRECTED" and not is_prepaid:
+        reasons.append(
+            RiskReason(
+                code="ADDRESS_CORRECTED",
+                label="Address corrected and read back",
+                weight=-0.05,
+            )
+        )
+
+    if order.payment.status == "FAILED":
+        reasons.append(
+            RiskReason(
+                code="PAYMENT_FAILED",
+                label="Online payment attempt failed",
+                weight=0.10,
+            )
+        )
+
+    ndr_attempts = len(order.ndr_case.attempts) if order.ndr_case else 0
+    if ndr_attempts >= 1:
+        reasons.append(
+            RiskReason(
+                code="NDR_ATTEMPTS",
+                label="Failed delivery attempts",
+                weight=round(min(0.10 * ndr_attempts, 0.30), 2),
+            )
+        )
+    if ndr_attempts >= 2 and order.ndr_case is not None and order.ndr_case.customer_statement is None:
+        reasons.append(
+            RiskReason(
+                code="NDR_NO_RESPONSE",
+                label="No customer response after repeat failures",
+                weight=0.10,
+            )
+        )
+
     if order.customer.prior_orders >= 3 and order.customer.prior_rto == 0:
         reasons.append(
             RiskReason(
@@ -172,7 +235,7 @@ def compute_rules(order: Order) -> tuple[float, list[RiskReason]]:
     return final_rules, top_reasons
 
 
-def ml_score(order: Order) -> float | None:
+def ml_score(order: Order, timeout: float = _BQ_TIMEOUT_SECONDS) -> float | None:
     """Query BigQuery ML for RTO probability of label 1, or return None on fallback."""
     settings = get_settings()
     if not settings.use_bqml or not settings.gcp_project:
@@ -236,8 +299,8 @@ def ml_score(order: Order) -> float | None:
     try:
         client = bigquery.Client(project=settings.gcp_project)
         job_config = bigquery.QueryJobConfig(query_parameters=params)
-        job = client.query(query, job_config=job_config, timeout=_BQ_TIMEOUT_SECONDS)
-        rows = list(job.result(timeout=_BQ_TIMEOUT_SECONDS))
+        job = client.query(query, job_config=job_config, timeout=timeout)
+        rows = list(job.result(timeout=timeout))
         if not rows:
             logger.warning("order_id=%s event_type=RISK_SCORED bqml_error=EmptyResult", order.order_id)
             return None
@@ -264,10 +327,14 @@ def ml_score(order: Order) -> float | None:
         return None
 
 
-def score(order: Order, policy: MerchantPolicy) -> RiskAssessment:
-    """Compute COD risk score, band, and human-readable reasons."""
+def _compute_assessment(
+    order: Order,
+    policy: MerchantPolicy,
+    timeout: float = _BQ_TIMEOUT_SECONDS,
+) -> RiskAssessment:
+    """Compute a RiskAssessment blending BigQuery ML (when available) and rules."""
     rules, reasons = compute_rules(order)
-    ml = ml_score(order)
+    ml = ml_score(order, timeout=timeout)
 
     if ml is not None:
         final = round(max(0.0, min(1.0, 0.7 * ml + 0.3 * rules)), 2)
@@ -289,3 +356,117 @@ def score(order: Order, policy: MerchantPolicy) -> RiskAssessment:
         model_version=model_version,
         scored_at=timeline.now_iso(),
     )
+
+
+def score(order: Order, policy: MerchantPolicy) -> RiskAssessment:
+    """Compute COD risk score, band, and human-readable reasons."""
+    return _compute_assessment(order, policy, timeout=_BQ_TIMEOUT_SECONDS)
+
+
+def rescore(
+    repo,
+    order_id: str,
+    trigger: str,
+    trigger_label: str,
+    source: Source,
+) -> RiskAssessment | None:
+    """Re-score an order after a verified signal and record risk change history."""
+    try:
+        order = repo.get_order(order_id)
+        if order is None or order.risk is None:
+            return None
+
+        policy = repo.get_policy(order.merchant_id)
+        if policy is None:
+            policy = DEFAULT_POLICY
+
+        old = order.risk
+        old_codes = {r.code for r in old.reasons}
+        if trigger == "NDR_STATEMENT_RECORDED" and "NDR_NO_RESPONSE" not in old_codes:
+            return old
+
+        new = _compute_assessment(order, policy, timeout=_RESCORE_BQ_TIMEOUT_SECONDS)
+        new_codes = {r.code for r in new.reasons}
+        changed = (new.score != old.score) or (new.band != old.band) or (new_codes != old_codes)
+        if not changed:
+            return old
+
+        if not order.risk_history:
+            order.risk_history.insert(
+                0,
+                RiskChange(
+                    at=old.scored_at,
+                    trigger="ORDER_RECEIVED",
+                    trigger_label="Order received",
+                    source="model_inferred",
+                    from_score=None,
+                    from_band=None,
+                    to_score=old.score,
+                    to_band=old.band,
+                    method=old.method,
+                    ml_score=old.ml_score,
+                    rules_score=old.rules_score,
+                    reasons_added=list(old.reasons),
+                    reasons_removed=[],
+                ),
+            )
+
+        reasons_added = [r for r in new.reasons if r.code not in old_codes]
+        reasons_removed = [r for r in old.reasons if r.code not in new_codes]
+        order.risk_history.append(
+            RiskChange(
+                at=timeline.now_iso(),
+                trigger=trigger,
+                trigger_label=trigger_label,
+                source=source,
+                from_score=old.score,
+                from_band=old.band,
+                to_score=new.score,
+                to_band=new.band,
+                method=new.method,
+                ml_score=new.ml_score,
+                rules_score=new.rules_score,
+                reasons_added=reasons_added,
+                reasons_removed=reasons_removed,
+            )
+        )
+
+        order.risk = new
+        repo.save_order(order)
+
+        actor = "bigquery-ml" if new.method.startswith("bqml") else "rules-engine"
+        timeline.append_event(
+            repo,
+            order.order_id,
+            type="RISK_RESCORED",
+            title=(
+                f"Risk {old.band} {round(old.score * 100)}% → "
+                f"{new.band} {round(new.score * 100)}%"
+            ),
+            channel="SYSTEM",
+            source="model_inferred",
+            actor=actor,
+            detail={
+                "trigger": trigger,
+                "trigger_label": trigger_label,
+                "from_score": old.score,
+                "to_score": new.score,
+                "reasons_added": [r.code for r in reasons_added],
+                "reasons_removed": [r.code for r in reasons_removed],
+            },
+        )
+        logger.info(
+            "order_id=%s event_type=RISK_RESCORED trigger=%s from=%s to=%s",
+            order.order_id,
+            trigger,
+            old.score,
+            new.score,
+        )
+        return new
+    except Exception as exc:
+        logger.warning(
+            "order_id=%s event_type=RISK_RESCORED rescore_error=%s",
+            order_id,
+            type(exc).__name__,
+        )
+        return None

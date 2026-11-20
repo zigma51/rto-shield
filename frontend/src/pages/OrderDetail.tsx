@@ -150,7 +150,7 @@ export function OrderDetail() {
 
           <PaymentCard payment={order.payment} />
           <AddressCard address={order.address} status={order.address_status} />
-          <RiskCard risk={order.risk} />
+          <RiskCard risk={order.risk} history={order.risk_history} />
           <OrderActions order={order} busy={busy} onAction={handleAction} />
           <CourierSimCard order={order} onChanged={refresh} />
         </div>

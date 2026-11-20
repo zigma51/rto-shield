@@ -26,13 +26,28 @@ export interface LineItem { sku: string; name: string; qty: number; price_inr: n
 export interface Payment { mode: PaymentMode; status: PaymentStatus; amount_inr: number; link_id: string | null; link_url: string | null; offer_id: string | null; paid_at: string | null }
 export interface RiskReason { code: string; label: string; weight: number }
 export interface RiskAssessment { score: number; band: RiskBand; ml_score: number | null; rules_score: number; method: string; reasons: RiskReason[]; model_version: string | null; scored_at: string }
+export interface RiskChange {
+  at: string
+  trigger: string
+  trigger_label: string
+  source: Source
+  from_score: number | null
+  from_band: RiskBand | null
+  to_score: number
+  to_band: RiskBand
+  method: string
+  ml_score: number | null
+  rules_score: number
+  reasons_added: RiskReason[]
+  reasons_removed: RiskReason[]
+}
 export interface NdrAttempt { attempt_no: number; reason: NdrReason; courier_event_id: string; ts: string }
 export interface NdrStatement { courier_visited: 'yes' | 'no' | 'unsure'; courier_called: 'yes' | 'no' | 'unsure'; next_slot?: string; notes?: string; source: 'customer_reported'; ts: string }
 export interface NdrCase { case_id: string; order_id: string; status: NdrCaseStatus; attempts: NdrAttempt[]; customer_statement: NdrStatement | null; dispute_id: string | null; reattempt_requested_for: string | null; early_rto_requested: boolean }
 export interface Order {
   order_id: string; merchant_id: string; merchant_order_id: string; created_at: string; state: OrderState
   customer: Customer; items: LineItem[]; order_value_inr: number; payment: Payment; address: Address
-  address_status: AddressStatus; intent_status: IntentStatus; risk: RiskAssessment | null; next_action: string | null
+  address_status: AddressStatus; intent_status: IntentStatus; risk: RiskAssessment | null; risk_history: RiskChange[]; next_action: string | null
   ndr_case: NdrCase | null; courier_awb: string | null; attempt_count: number; is_demo_hero: boolean; simulated: boolean; updated_at: string
 }
 export interface TimelineEvent { event_id: string; order_id: string; ts: string; type: string; title: string; detail: Record<string, unknown>; channel: Channel; source: Source; actor: string; simulated: boolean }

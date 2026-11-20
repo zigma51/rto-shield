@@ -6,7 +6,7 @@ Design principle: Gemini proposes; typed tools, merchant policy and the audit tr
 import logging
 
 from app.config import get_settings
-from app.models import Order
+from app.models import Order, RiskChange
 from app.repo.base import Repo
 from app.services import address, risk, timeline
 from app.services import policy as policy_svc
@@ -59,6 +59,23 @@ def process_new_order(repo: Repo, order_id: str) -> Order:
         return repo.get_order(order_id) or order
     else:
         order.risk = assessment
+        order.risk_history = [
+            RiskChange(
+                at=assessment.scored_at,
+                trigger="ORDER_RECEIVED",
+                trigger_label="Order received",
+                source="model_inferred",
+                from_score=None,
+                from_band=None,
+                to_score=assessment.score,
+                to_band=assessment.band,
+                method=assessment.method,
+                ml_score=assessment.ml_score,
+                rules_score=assessment.rules_score,
+                reasons_added=assessment.reasons,
+                reasons_removed=[],
+            )
+        ]
         order.state = "SCORED"
         repo.save_order(order)
         actor = "bigquery-ml" if assessment.method.startswith("bqml") else "rules-engine"

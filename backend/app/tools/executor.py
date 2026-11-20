@@ -9,7 +9,7 @@ from pydantic import BaseModel, ConfigDict, Field, StrictBool, ValidationError
 
 from app.models import Channel, MerchantPolicy, Order, RiskBand, ToolResult
 from app.repo.base import Repo
-from app.services import address, payments, timeline
+from app.services import address, payments, risk, timeline
 from app.services import policy as policy_service
 from app.services.demo_templates import DEFAULT_POLICY
 
@@ -200,9 +200,23 @@ def _tool_confirm_intent(
             detail={"confirmed": True},
         )
         logger.info("order_id=%s event_type=INTENT_CONFIRMED", order.order_id)
+        risk.rescore(
+            repo,
+            order.order_id,
+            "INTENT_CONFIRMED",
+            "Intent confirmed",
+            "customer_reported",
+        )
     else:
         order.intent_status = "DECLINED"
         repo.save_order(order)
+        risk.rescore(
+            repo,
+            order.order_id,
+            "INTENT_DECLINED",
+            "Intent declined",
+            "customer_reported",
+        )
         timeline.append_event(
             repo,
             order.order_id,
@@ -332,6 +346,13 @@ def _tool_update_address(
         order.order_id,
         order.address_status,
     )
+    risk.rescore(
+        repo,
+        order.order_id,
+        "ADDRESS_UPDATED",
+        "Address corrected",
+        "customer_reported",
+    )
     return ToolResult(
         ok=True,
         tool="update_address",
@@ -383,7 +404,11 @@ def _tool_send_prepaid_offer(
         )
 
     offer = next((o for o in policy.offers if o.offer_id == offer_id), None)
-    if offer is None or _BAND_ORDER[order.risk.band] < _BAND_ORDER[offer.min_band]:
+    eligible_band = max(
+        [order.risk.band, *(c.to_band for c in order.risk_history)],
+        key=lambda b: _BAND_ORDER[b],
+    )
+    if offer is None or _BAND_ORDER[eligible_band] < _BAND_ORDER[offer.min_band]:
         return _block(
             repo,
             order,
@@ -587,6 +612,13 @@ def _tool_record_ndr_statement(
         detail=statement,
     )
     logger.info("order_id=%s event_type=NDR_STATEMENT_RECORDED", order.order_id)
+    risk.rescore(
+        repo,
+        order.order_id,
+        "NDR_STATEMENT_RECORDED",
+        "Customer statement recorded",
+        "customer_reported",
+    )
     return ToolResult(
         ok=True,
         tool="record_ndr_statement",

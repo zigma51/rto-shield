@@ -113,6 +113,8 @@ def _run_priya_prevent_flow(client: TestClient) -> None:
     addr_events = [ev for ev in after_events if ev["type"] == "ADDRESS_UPDATED"]
     assert intent_events and intent_events[-1]["source"] == "customer_reported"
     assert addr_events and addr_events[-1]["source"] == "customer_reported"
+    assert after_order["risk"]["band"] in ("LOW", "MEDIUM")
+    assert len(after_order["risk_history"]) >= 3
 
 
 def _run_rahul_recover_flow(client: TestClient) -> None:
