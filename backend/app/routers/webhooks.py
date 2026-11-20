@@ -180,4 +180,6 @@ async def webhook_payment(request: Request) -> PaymentWebhookResponse:
     if not repo.check_and_mark_idempotent(payload.event_id, "payment"):
         return PaymentWebhookResponse(ok=True, payment_status=None)
 
-    raise HTTPException(status_code=501, detail="TODO(A3)")
+    from app.services import payments
+
+    return payments.apply_callback(repo, payload)
