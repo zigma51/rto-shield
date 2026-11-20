@@ -1,6 +1,6 @@
 # AGENTS.md — RTO Shield AI (Buildathon MVP)
 
-You are a coding agent on a 24-hour hackathon team (ZeroGravity, 4 people). Read this file fully before any task. These rules override your defaults.
+You are a coding agent on a 24-hour hackathon team (ZeroGravity, 2 developers: Suraj = Dev A, Nelson = Dev B). Read this file and `prompts/00_AGENT_RULES.md` fully before any task. These rules override your defaults.
 
 ## 1. What we are building (one paragraph)
 RTO Shield AI reduces Return-to-Origin (RTO) on Cash-on-Delivery orders for Indian D2C brands. A merchant order arrives by signed webhook, is normalised into ONE order record, scored for COD risk (BigQuery ML + rules, with human-readable reasons), and routed on a risk ladder (LOW / MEDIUM / HIGH / VERY_HIGH). MEDIUM gets a WhatsApp-style confirmation (simulated channel, Gemini Flash understands replies). HIGH gets a real-time Gemini Live voice call in Hindi/English that confirms intent, fixes the address and offers a prepaid incentive through typed backend tools. After dispatch, simulated courier NDR events trigger a recovery conversation, a customer-reported dispute and a reattempt request. Everything lands on one order timeline shown in a Merchant Control Tower.
@@ -13,7 +13,7 @@ RTO Shield AI reduces Return-to-Origin (RTO) on Cash-on-Delivery orders for Indi
 
 ## 3. Stack (fixed — do not substitute)
 - Backend: Python 3.12, FastAPI, Pydantic v2, uvicorn. `google-genai` SDK (>= 2.3.0) ONLY — never `google-generativeai` (deprecated). `google-cloud-firestore`, `google-cloud-bigquery`, `httpx`.
-- Frontend: React 18 + Vite + TypeScript + Tailwind CSS + lucide-react + recharts. `@google/genai` (>= 2.3.0) for Gemini Live in the browser. No other UI kit unless told.
+- Frontend: React (version installed by the Vite react-ts template) + Vite + TypeScript + Tailwind CSS v4 (@tailwindcss/vite) + lucide-react + recharts. `@google/genai` (>= 2.3.0) for Gemini Live in the browser. No other UI kit unless told.
 - Models (read from env, never hard-code in logic):
   - `GEMINI_TEXT_MODEL` default `gemini-3.8-flash` (extraction, classification, summaries)
   - `GEMINI_LIVE_MODEL` default `gemini-3.8-live` (voice)
