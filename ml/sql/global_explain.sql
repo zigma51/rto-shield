@@ -1,0 +1,3 @@
+SELECT *
+FROM ML.GLOBAL_EXPLAIN(MODEL `${PROJECT}.${DATASET}.cod_risk_model`)
+ORDER BY attribution DESC;

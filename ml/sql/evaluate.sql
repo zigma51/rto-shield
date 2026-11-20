@@ -1,0 +1,2 @@
+SELECT *
+FROM ML.EVALUATE(MODEL `${PROJECT}.${DATASET}.cod_risk_model`);
