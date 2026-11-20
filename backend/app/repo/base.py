@@ -13,6 +13,10 @@ class Repo(ABC):
         """Return the next sequential order id (e.g. RS-1001)."""
 
     @abstractmethod
+    def bump_counter(self, at_least: int) -> None:
+        """Ensure the order id counter is at least at_least."""
+
+    @abstractmethod
     def get_order(self, order_id: str) -> Order | None:
         """Fetch an order by id, or None if not found."""
 
