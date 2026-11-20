@@ -1,5 +1,36 @@
 @import "tailwindcss";
 
-:root { font-family: Inter, ui-sans-serif, system-ui, sans-serif; font-size: 14px; }
+@theme {
+  --font-sans: "IBM Plex Sans", "IBM Plex Sans Devanagari", ui-sans-serif, system-ui, sans-serif;
+  --color-ink: #14231c;
+  --color-ground: #eef2f0;
+  --color-surface: #ffffff;
+  --color-neem: #1f5a47;
+  --color-neem-deep: #15402f;
+  --color-saffron: #a16207;
+  --animate-risk-flash: risk-flash 1.2s ease-out;
+}
+
+@keyframes risk-flash {
+  0% {
+    background-color: rgb(161 98 7 / 0.25);
+  }
+  100% {
+    background-color: transparent;
+  }
+}
+
+html { font-size: 16px; }
+body { font-family: var(--font-sans); background: var(--color-ground); color: var(--color-ink); -webkit-font-smoothing: antialiased; }
 .tabular { font-variant-numeric: tabular-nums; }
+:focus-visible { outline: 2px solid var(--color-neem); outline-offset: 2px; }
+
+@layer components {
+  .card { @apply rounded-xl border border-slate-200 bg-white; }
+  .page-title { @apply text-[28px] font-semibold leading-tight text-ink; }
+  .section-title { @apply text-xl font-semibold leading-tight text-ink; }
+  .btn-primary { @apply rounded-lg bg-neem px-4 py-2.5 text-[15px] font-medium text-white hover:bg-neem-deep disabled:opacity-60; }
+  .btn-secondary { @apply rounded-lg border border-slate-300 bg-white px-4 py-2.5 text-[15px] font-medium text-ink hover:bg-slate-50 disabled:opacity-60; }
+}
+
 @media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }

@@ -118,13 +118,13 @@ export function Orders() {
   const orders = data?.orders ?? []
 
   return (
-    <div className="space-y-5">
+    <div className="space-y-8">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div>
-          <h1 className="text-2xl font-semibold tracking-tight text-slate-900">
+          <h1 className="page-title">
             Orders
           </h1>
-          <p className="mt-0.5 text-sm text-slate-600">
+          <p className="mt-1 text-sm text-slate-600">
             Filter COD orders by risk band and fulfillment state
           </p>
         </div>
@@ -133,10 +133,10 @@ export function Orders() {
 
       <section
         aria-label="Order filters"
-        className="space-y-3 rounded-xl border border-slate-200 bg-white p-4 shadow-2xs"
+        className="card p-5 space-y-3"
       >
         <div className="flex items-start gap-2">
-          <span className="w-16 shrink-0 pt-1 text-xs font-semibold uppercase tracking-wide text-slate-600">
+          <span className="w-16 shrink-0 pt-1 text-sm font-medium text-slate-600">
             Risk
           </span>
           <div className="flex flex-1 flex-wrap gap-1.5" role="group" aria-label="Filter by risk band">
@@ -148,10 +148,10 @@ export function Orders() {
                   type="button"
                   aria-pressed={pressed}
                   onClick={() => setFilter('band', f.value)}
-                  className={`rounded-full border px-3 py-1 text-xs font-medium focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-700 ${
+                  className={`rounded-full border px-3 py-1 text-[13px] font-medium transition-colors duration-150 ${
                     pressed
-                      ? 'border-teal-700 bg-teal-700 text-white'
-                      : 'border-slate-300 bg-white text-slate-700 hover:bg-slate-50'
+                      ? 'border-neem bg-neem text-white'
+                      : 'border-slate-300 bg-white text-ink hover:bg-slate-50'
                   }`}
                 >
                   {f.label}
@@ -162,7 +162,7 @@ export function Orders() {
         </div>
 
         <div className="flex items-start gap-2">
-          <span className="w-16 shrink-0 pt-1 text-xs font-semibold uppercase tracking-wide text-slate-600">
+          <span className="w-16 shrink-0 pt-1 text-sm font-medium text-slate-600">
             State
           </span>
           <div className="flex flex-1 flex-wrap gap-1.5" role="group" aria-label="Filter by order state">
@@ -174,10 +174,10 @@ export function Orders() {
                   type="button"
                   aria-pressed={pressed}
                   onClick={() => setFilter('state', f.value)}
-                  className={`rounded-full border px-3 py-1 text-xs font-medium focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-700 ${
+                  className={`rounded-full border px-3 py-1 text-[13px] font-medium transition-colors duration-150 ${
                     pressed
-                      ? 'border-teal-700 bg-teal-700 text-white'
-                      : 'border-slate-300 bg-white text-slate-700 hover:bg-slate-50'
+                      ? 'border-neem bg-neem text-white'
+                      : 'border-slate-300 bg-white text-ink hover:bg-slate-50'
                   }`}
                 >
                   {f.label}
@@ -190,48 +190,48 @@ export function Orders() {
 
       {error && <ErrorNote error={error} />}
 
-      <section className="rounded-xl border border-slate-200 bg-white shadow-2xs overflow-hidden">
+      <section className="card overflow-hidden">
         {data === null && !error ? (
-          <p className="py-10 text-center text-sm text-slate-500">
+          <p className="p-6 text-left text-sm text-slate-600">
             Loading orders…
           </p>
         ) : data !== null && orders.length === 0 ? (
-          <div className="p-4">
+          <div className="p-5">
             <EmptyState title="No orders yet. Use New order ▸ to create one." />
           </div>
         ) : (
           <div className="overflow-x-auto">
-            <table className="w-full border-collapse text-left text-sm">
+            <table className="w-full border-collapse text-left text-[15px]">
               <caption className="sr-only">Orders</caption>
               <thead>
-                <tr className="border-b border-slate-200 bg-slate-50 text-xs font-semibold uppercase tracking-wide text-slate-600">
-                  <th scope="col" className="px-4 py-3">
+                <tr className="border-b border-slate-200 bg-slate-50 text-sm font-medium text-slate-600">
+                  <th scope="col" className="px-5 py-3.5">
                     Order
                   </th>
-                  <th scope="col" className="px-4 py-3">
+                  <th scope="col" className="px-5 py-3.5">
                     Customer
                   </th>
-                  <th scope="col" className="px-4 py-3">
+                  <th scope="col" className="px-5 py-3.5">
                     Value
                   </th>
-                  <th scope="col" className="px-4 py-3">
+                  <th scope="col" className="px-5 py-3.5">
                     Payment
                   </th>
-                  <th scope="col" className="px-4 py-3">
+                  <th scope="col" className="px-5 py-3.5">
                     Risk
                   </th>
-                  <th scope="col" className="px-4 py-3">
+                  <th scope="col" className="px-5 py-3.5">
                     State
                   </th>
-                  <th scope="col" className="px-4 py-3">
+                  <th scope="col" className="px-5 py-3.5">
                     Next action
                   </th>
-                  <th scope="col" className="px-4 py-3">
+                  <th scope="col" className="px-5 py-3.5">
                     Updated
                   </th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-slate-200">
+              <tbody className="divide-y divide-slate-100">
                 {orders.map((order) => {
                   const isHighlighted =
                     highlightState.key === currentFilterKey &&
@@ -252,53 +252,53 @@ export function Orders() {
                           navigate(detailPath)
                         }
                       }}
-                      className={`cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-teal-700 ${
-                        isHighlighted ? 'bg-teal-50' : 'hover:bg-slate-50'
+                      className={`cursor-pointer transition-colors duration-150 ${
+                        isHighlighted ? 'bg-amber-50' : 'hover:bg-slate-50'
                       }`}
                     >
-                      <td className="px-4 py-3 align-top">
+                      <td className="px-5 py-3.5 align-top text-[15px] whitespace-nowrap">
                         <Link
                           to={detailPath}
-                          className="rounded-xs font-mono font-semibold text-teal-800 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-700"
+                          className="rounded-lg font-mono font-semibold text-neem tabular transition-colors duration-150 hover:underline"
                         >
                           {order.order_id}
                         </Link>
-                        <div className="text-xs text-slate-500">
+                        <div className="text-[13px] text-slate-600 tabular">
                           {order.merchant_order_id}
                         </div>
                       </td>
-                      <td className="px-4 py-3 align-top">
-                        <div className="font-medium text-slate-900">
+                      <td className="px-5 py-3.5 align-top text-[15px]">
+                        <div className="font-medium text-ink">
                           {order.customer.name}
                         </div>
-                        <div className="text-xs text-slate-500">
+                        <div className="text-[13px] text-slate-600">
                           {order.address.city ?? '—'}
                         </div>
                       </td>
-                      <td className="px-4 py-3 align-top font-medium text-slate-900">
+                      <td className="px-5 py-3.5 align-top text-[15px] font-medium text-ink tabular">
                         <Money value={order.order_value_inr} />
                       </td>
-                      <td className="px-4 py-3 align-top">
-                        <div className="font-medium text-slate-900">
+                      <td className="px-5 py-3.5 align-top text-[15px]">
+                        <div className="font-medium text-ink">
                           {order.payment.mode}
                         </div>
-                        <div className="text-xs text-slate-500">
+                        <div className="text-[13px] text-slate-600">
                           {order.payment.status}
                         </div>
                       </td>
-                      <td className="px-4 py-3 align-top">
+                      <td className="px-5 py-3.5 align-top text-[15px]">
                         <RiskBadge
                           band={order.risk?.band ?? null}
                           score={order.risk?.score}
                         />
                       </td>
-                      <td className="px-4 py-3 align-top">
+                      <td className="px-5 py-3.5 align-top text-[15px]">
                         <StateBadge state={order.state} />
                       </td>
-                      <td className="max-w-xs px-4 py-3 align-top text-slate-700">
+                      <td className="max-w-xs px-5 py-3.5 align-top text-[15px] text-slate-700">
                         {order.next_action ?? '—'}
                       </td>
-                      <td className="px-4 py-3 align-top text-xs text-slate-600 tabular whitespace-nowrap">
+                      <td className="px-5 py-3.5 align-top text-[13px] text-slate-600 tabular whitespace-nowrap">
                         {relTime(order.updated_at)}
                       </td>
                     </tr>

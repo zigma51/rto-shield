@@ -46,23 +46,23 @@ export function AddressCard({
   return (
     <section
       aria-labelledby={headingId}
-      className="rounded-xl border border-slate-200 bg-white p-5 shadow-2xs"
+      className="card p-5"
     >
       <div className="flex items-center justify-between gap-2">
-        <h2 id={headingId} className="text-base font-semibold text-slate-900">
+        <h2 id={headingId} className="section-title">
           Address
         </h2>
-        <span className="text-xs font-medium text-slate-700">
+        <span className="text-[13px] font-medium text-slate-700">
           {STATUS_LABELS[status]}
         </span>
       </div>
 
-      <blockquote className="mt-3 rounded-lg border border-slate-200 bg-slate-50 px-3 py-2 text-sm text-slate-800">
+      <blockquote className="mt-3 rounded-lg border border-slate-200 bg-slate-50 px-3.5 py-2.5 text-sm text-ink">
         {address.raw}
       </blockquote>
 
       <div className="mt-3">
-        <div className="flex items-center justify-between text-xs font-medium text-slate-700">
+        <div className="flex items-center justify-between text-[13px] font-medium text-slate-700 tabular">
           <span>Completeness: {pct(address.completeness_score)}</span>
         </div>
         <progress
@@ -76,11 +76,11 @@ export function AddressCard({
         />
       </div>
 
-      <dl className="mt-3 grid grid-cols-2 gap-x-3 gap-y-1.5 text-xs">
+      <dl className="mt-3 grid grid-cols-2 gap-x-3 gap-y-1.5 text-sm">
         {fields.map(([label, val]) => (
           <div key={label} className="contents">
             <dt className="text-slate-600">{label}</dt>
-            <dd className="font-medium text-slate-900">{val ?? '—'}</dd>
+            <dd className="font-medium text-ink">{val ?? '—'}</dd>
           </div>
         ))}
       </dl>
@@ -90,7 +90,7 @@ export function AddressCard({
           {address.missing_fields.map((f) => (
             <span
               key={`missing-${f}`}
-              className="rounded-md border border-amber-200 bg-amber-50 px-2 py-0.5 text-xs font-medium text-amber-800"
+              className="rounded-full border border-amber-200 bg-amber-50 px-2.5 py-0.5 text-[13px] font-medium text-amber-800"
             >
               Missing: {MISSING_LABELS[f] ?? f}
             </span>
@@ -98,7 +98,7 @@ export function AddressCard({
           {address.issues.map((issue) => (
             <span
               key={`issue-${issue}`}
-              className="rounded-md border border-red-200 bg-red-50 px-2 py-0.5 text-xs font-medium text-red-800"
+              className="rounded-full border border-red-200 bg-red-50 px-2.5 py-0.5 text-[13px] font-medium text-red-800"
             >
               {ISSUE_LABELS[issue] ?? issue}
             </span>

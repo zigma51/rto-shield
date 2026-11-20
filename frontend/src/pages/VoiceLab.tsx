@@ -28,17 +28,17 @@ const STATUS_META: Record<CallStatus, { label: string; badgeClass: string; dotCl
   connecting: {
     label: 'Connecting',
     badgeClass: 'bg-amber-100 text-amber-900 border-amber-300',
-    dotClass: 'bg-amber-600 animate-pulse',
+    dotClass: 'bg-amber-600',
   },
   live: {
     label: 'Live — listening',
     badgeClass: 'bg-emerald-100 text-emerald-900 border-emerald-300',
-    dotClass: 'bg-emerald-600 animate-pulse',
+    dotClass: 'bg-emerald-600',
   },
   'agent-speaking': {
     label: 'Agent speaking',
     badgeClass: 'bg-teal-100 text-teal-900 border-teal-300',
-    dotClass: 'bg-teal-700 animate-pulse',
+    dotClass: 'bg-teal-700',
   },
   ended: {
     label: 'Ended',
@@ -159,12 +159,12 @@ export function VoiceLab() {
   const meterValue = Math.min(1, Math.round(level * 200) / 100)
 
   return (
-    <div className="mx-auto max-w-5xl space-y-6">
+    <div className="space-y-8">
       <div className="flex flex-wrap items-center justify-between gap-4">
         <div>
-          <h1 className="text-2xl font-semibold text-slate-900">Voice lab</h1>
+          <h1 className="page-title">Voice lab</h1>
           <p className="mt-1 flex items-center gap-1.5 text-sm text-slate-700">
-            <Headphones className="h-4 w-4 text-teal-700" aria-hidden="true" />
+            <Headphones className="h-4 w-4 text-neem" aria-hidden="true" />
             <span>Use headphones to avoid echo.</span>
           </p>
         </div>
@@ -172,14 +172,14 @@ export function VoiceLab() {
         <span
           role="status"
           aria-live="polite"
-          className={`inline-flex items-center gap-2 rounded-full border px-3 py-1 text-sm font-medium ${statusInfo.badgeClass}`}
+          className={`inline-flex items-center gap-2 rounded-full border px-3 py-1 text-[13px] font-medium ${statusInfo.badgeClass}`}
         >
           <span className={`h-2.5 w-2.5 rounded-full ${statusInfo.dotClass}`} aria-hidden="true" />
           <span>{statusInfo.label}</span>
         </span>
       </div>
 
-      <div className="rounded-xl border border-slate-200 bg-white p-5 shadow-xs space-y-4">
+      <div className="card p-5 space-y-4">
         <div className="flex flex-wrap items-center justify-between gap-4">
           <div className="flex flex-wrap items-center gap-3">
             <button
@@ -187,7 +187,7 @@ export function VoiceLab() {
               onClick={() => void handleStart()}
               disabled={isActive}
               aria-label="Start voice call"
-              className="inline-flex items-center gap-2 rounded-lg bg-teal-700 px-4 py-2 text-sm font-medium text-white shadow-xs transition-colors hover:bg-teal-800 disabled:cursor-not-allowed disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-700 focus-visible:ring-offset-2"
+              className="btn-primary inline-flex items-center gap-2 transition-colors duration-150 disabled:cursor-not-allowed"
             >
               <PhoneCall className="h-4 w-4" aria-hidden="true" />
               <span>Start</span>
@@ -198,7 +198,7 @@ export function VoiceLab() {
               onClick={handleHangup}
               disabled={!isActive}
               aria-label="Hang up voice call"
-              className="inline-flex items-center gap-2 rounded-lg border border-rose-300 bg-rose-50 px-4 py-2 text-sm font-medium text-rose-900 transition-colors hover:bg-rose-100 disabled:cursor-not-allowed disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose-700 focus-visible:ring-offset-2"
+              className="inline-flex items-center gap-2 rounded-lg border border-rose-300 bg-rose-50 px-4 py-2.5 text-[15px] font-medium text-rose-900 transition-colors duration-150 hover:bg-rose-100 disabled:cursor-not-allowed disabled:opacity-60"
             >
               <PhoneOff className="h-4 w-4" aria-hidden="true" />
               <span>Hang up</span>
@@ -224,7 +224,7 @@ export function VoiceLab() {
               aria-label="Microphone input level"
               className="h-3.5 w-36"
             />
-            <span className="w-10 text-right font-mono text-xs text-slate-700">
+            <span className="w-12 text-right font-mono text-[13px] text-slate-700 tabular">
               {Math.round(meterValue * 100)}%
             </span>
           </div>
@@ -244,38 +244,38 @@ export function VoiceLab() {
       <section
         aria-live="polite"
         aria-label="Live captions"
-        className="grid grid-cols-1 gap-4 md:grid-cols-2"
+        className="grid grid-cols-1 gap-6 md:grid-cols-2"
       >
-        <div className="rounded-xl border border-slate-200 bg-white p-4 shadow-xs">
-          <h2 className="border-b border-slate-200 pb-2 text-sm font-semibold uppercase tracking-wide text-teal-800">
+        <div className="card p-5">
+          <h2 className="section-title border-b border-slate-200 pb-3">
             Agent
           </h2>
-          <div className="mt-3 max-h-72 space-y-2 overflow-y-auto pr-1 text-sm">
+          <div className="mt-4 max-h-72 space-y-2.5 overflow-y-auto pr-1 text-[15px]">
             {agentLines.length === 0 ? (
-              <p className="text-slate-600">Agent captions will appear here.</p>
+              <p className="text-sm text-slate-600">Agent captions will appear here.</p>
             ) : (
               agentLines.map((entry) => (
-                <div key={entry.id} className="rounded-lg bg-teal-50 px-3 py-2 text-slate-900">
+                <div key={entry.id} className="rounded-lg bg-teal-50 px-3.5 py-2.5 text-ink">
                   <p className="whitespace-pre-wrap">{entry.text}</p>
-                  <span className="mt-1 block text-xs text-slate-600">{entry.ts}</span>
+                  <span className="mt-1 block text-[13px] text-slate-600 tabular">{entry.ts}</span>
                 </div>
               ))
             )}
           </div>
         </div>
 
-        <div className="rounded-xl border border-slate-200 bg-white p-4 shadow-xs">
-          <h2 className="border-b border-slate-200 pb-2 text-sm font-semibold uppercase tracking-wide text-slate-800">
+        <div className="card p-5">
+          <h2 className="section-title border-b border-slate-200 pb-3">
             Customer
           </h2>
-          <div className="mt-3 max-h-72 space-y-2 overflow-y-auto pr-1 text-sm">
+          <div className="mt-4 max-h-72 space-y-2.5 overflow-y-auto pr-1 text-[15px]">
             {customerLines.length === 0 ? (
-              <p className="text-slate-600">Your speech captions will appear here.</p>
+              <p className="text-sm text-slate-600">Your speech captions will appear here.</p>
             ) : (
               customerLines.map((entry) => (
-                <div key={entry.id} className="rounded-lg bg-slate-100 px-3 py-2 text-slate-900">
+                <div key={entry.id} className="rounded-lg bg-slate-100 px-3.5 py-2.5 text-ink">
                   <p className="whitespace-pre-wrap">{entry.text}</p>
-                  <span className="mt-1 block text-xs text-slate-600">{entry.ts}</span>
+                  <span className="mt-1 block text-[13px] text-slate-600 tabular">{entry.ts}</span>
                 </div>
               ))
             )}
@@ -285,35 +285,35 @@ export function VoiceLab() {
 
       <section
         aria-label="Tool call log"
-        className="rounded-xl border border-slate-200 bg-white p-4 shadow-xs"
+        className="card p-5"
       >
-        <h2 className="flex items-center gap-2 border-b border-slate-200 pb-2 text-sm font-semibold uppercase tracking-wide text-slate-800">
-          <Wrench className="h-4 w-4 text-slate-600" aria-hidden="true" />
+        <h2 className="section-title flex items-center gap-2 border-b border-slate-200 pb-3">
+          <Wrench className="h-[18px] w-[18px] text-slate-600" aria-hidden="true" />
           <span>Tool calls</span>
         </h2>
 
         {toolLog.length === 0 ? (
-          <p className="mt-3 text-sm text-slate-600">
+          <p className="mt-4 text-sm text-slate-600">
             No tool calls yet. Try asking &ldquo;abhi kitne baje hain?&rdquo;
           </p>
         ) : (
-          <ul className="mt-3 divide-y divide-slate-200 text-sm">
+          <ul className="mt-4 divide-y divide-slate-200 text-[15px]">
             {toolLog.map((entry) => (
-              <li key={entry.id} className="py-3 first:pt-0 last:pb-0 space-y-1">
+              <li key={entry.id} className="py-3.5 first:pt-0 last:pb-0 space-y-1.5">
                 <div className="flex items-center justify-between gap-2">
-                  <span className="font-mono font-semibold text-teal-800">{entry.name}</span>
-                  <span className="text-xs text-slate-600">{entry.ts}</span>
+                  <span className="font-mono font-semibold text-neem">{entry.name}</span>
+                  <span className="text-[13px] text-slate-600 tabular">{entry.ts}</span>
                 </div>
                 <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
                   <div>
-                    <span className="text-xs font-medium text-slate-700">Args</span>
-                    <pre className="mt-0.5 overflow-x-auto rounded bg-slate-100 p-2 font-mono text-xs text-slate-900">
+                    <span className="text-[13px] font-medium text-slate-700">Args</span>
+                    <pre className="mt-1 overflow-x-auto rounded-lg bg-slate-100 p-2.5 font-mono text-[13px] text-ink">
                       {JSON.stringify(entry.args, null, 2)}
                     </pre>
                   </div>
                   <div>
-                    <span className="text-xs font-medium text-slate-700">Response</span>
-                    <pre className="mt-0.5 overflow-x-auto rounded bg-slate-100 p-2 font-mono text-xs text-slate-900">
+                    <span className="text-[13px] font-medium text-slate-700">Response</span>
+                    <pre className="mt-1 overflow-x-auto rounded-lg bg-slate-100 p-2.5 font-mono text-[13px] text-ink">
                       {JSON.stringify(entry.response, null, 2)}
                     </pre>
                   </div>

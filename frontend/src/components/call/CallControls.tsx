@@ -15,10 +15,10 @@ const ACTIVE_STATUS_META: Record<
   'connecting' | 'live' | 'agent-speaking' | 'ending',
   { label: string; badgeClass: string; dotClass: string }
 > = {
-  connecting: { label: 'Connecting…', badgeClass: 'bg-amber-100 text-amber-900 border-amber-300', dotClass: 'bg-amber-600 animate-pulse' },
-  live: { label: 'Live — listening', badgeClass: 'bg-emerald-100 text-emerald-900 border-emerald-300', dotClass: 'bg-emerald-600 animate-pulse' },
-  'agent-speaking': { label: 'Agent speaking', badgeClass: 'bg-teal-100 text-teal-900 border-teal-300', dotClass: 'bg-teal-700 animate-pulse' },
-  ending: { label: 'Wrapping up…', badgeClass: 'bg-slate-100 text-slate-800 border-slate-300', dotClass: 'bg-slate-500 animate-pulse' },
+  connecting: { label: 'Connecting…', badgeClass: 'bg-amber-100 text-amber-900 border-amber-300', dotClass: 'bg-amber-600' },
+  live: { label: 'Live — listening', badgeClass: 'bg-emerald-100 text-emerald-900 border-emerald-300', dotClass: 'bg-emerald-600' },
+  'agent-speaking': { label: 'Agent speaking', badgeClass: 'bg-teal-100 text-teal-900 border-teal-300', dotClass: 'bg-teal-700' },
+  ending: { label: 'Wrapping up…', badgeClass: 'bg-slate-100 text-slate-800 border-slate-300', dotClass: 'bg-slate-500' },
 }
 
 interface CallControlsProps {
@@ -61,7 +61,7 @@ export function CallControls({
           <span
             role="status"
             aria-live="polite"
-            className={`inline-flex items-center gap-2 rounded-full border px-3 py-1 text-sm font-medium ${info.badgeClass}`}
+            className={`inline-flex items-center gap-2 rounded-full border px-3 py-1 text-[13px] font-medium ${info.badgeClass}`}
           >
             <span className={`h-2.5 w-2.5 rounded-full ${info.dotClass}`} aria-hidden="true" />
             <span>{info.label}</span>
@@ -71,7 +71,7 @@ export function CallControls({
             type="button"
             onClick={onHangup}
             disabled={isEnding}
-            className="inline-flex items-center gap-2 rounded-lg bg-rose-700 px-3.5 py-2 text-sm font-medium text-white shadow-2xs transition-colors hover:bg-rose-800 disabled:cursor-not-allowed disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose-700 focus-visible:ring-offset-2"
+            className="inline-flex items-center gap-2 rounded-lg bg-rose-700 px-4 py-2.5 text-[15px] font-medium text-white transition-colors duration-150 hover:bg-rose-800 disabled:cursor-not-allowed disabled:opacity-60"
           >
             <PhoneOff className="h-4 w-4" aria-hidden="true" />
             <span>Hang up</span>
@@ -83,7 +83,7 @@ export function CallControls({
           className="h-2 w-full overflow-hidden rounded-full bg-slate-200"
         >
           <div
-            className="h-full rounded-full bg-teal-600 transition-[width] duration-75"
+            className="h-full rounded-full bg-neem"
             style={{ width: `${meterPct}%` }}
           />
         </div>
@@ -93,20 +93,20 @@ export function CallControls({
 
   return (
     <div className="space-y-3">
-      <h3 className="text-sm font-semibold text-slate-900">
+      <h3 className="text-sm font-semibold text-ink">
         {isNdr ? 'Recovery call' : 'AI call'}
       </h3>
 
       <div className="flex flex-wrap items-end gap-3">
         <div>
-          <label htmlFor={selectId} className="block text-xs font-medium text-slate-700">
+          <label htmlFor={selectId} className="block text-sm font-medium text-slate-700">
             Language
           </label>
           <select
             id={selectId}
             value={language}
             onChange={(e) => onLanguageChange(e.target.value as 'hi' | 'en')}
-            className="mt-1 rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-700"
+            className="mt-1 rounded-lg border border-slate-300 bg-white px-3.5 py-2.5 text-[15px] text-ink"
           >
             <option value="hi">Hindi</option>
             <option value="en">English</option>
@@ -117,7 +117,7 @@ export function CallControls({
           type="button"
           onClick={onStart}
           disabled={!canCall}
-          className="inline-flex items-center gap-2 rounded-lg bg-teal-700 px-4 py-2 text-sm font-medium text-white shadow-2xs transition-colors hover:bg-teal-800 disabled:cursor-not-allowed disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-700 focus-visible:ring-offset-2"
+          className="btn-primary inline-flex items-center gap-2 transition-colors duration-150 disabled:cursor-not-allowed"
         >
           <PhoneCall className="h-4 w-4" aria-hidden="true" />
           <span>{isNdr ? 'Start recovery call' : 'Start AI call'}</span>
@@ -125,13 +125,13 @@ export function CallControls({
       </div>
 
       {!canCall && (
-        <p className="text-xs text-slate-700">
+        <p className="text-[13px] text-slate-600">
           Calls are available while an order awaits the customer or has a failed delivery.
         </p>
       )}
 
-      <p className="flex items-center gap-1.5 text-xs text-slate-700">
-        <Headphones className="h-3.5 w-3.5 shrink-0 text-teal-700" aria-hidden="true" />
+      <p className="flex items-center gap-1.5 text-[13px] text-slate-600">
+        <Headphones className="h-3.5 w-3.5 shrink-0 text-neem" aria-hidden="true" />
         <span>Use headphones to avoid echo. The microphone is only used during the call.</span>
       </p>
     </div>

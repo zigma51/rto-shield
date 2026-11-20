@@ -49,101 +49,103 @@ export function NdrTable({ orders, onRefresh }: { orders: Order[]; onRefresh: ()
     }
   }
 
-  const btnCls = 'rounded-md border border-slate-300 bg-white px-2.5 py-1 text-xs font-medium text-slate-800 hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-700'
+  const btnCls = 'btn-secondary transition-colors duration-150 disabled:cursor-not-allowed'
 
   return (
-    <div className="space-y-3">
+    <div className="space-y-4">
       <div aria-live="polite" className="sr-only">{notice}</div>
-      {notice && <p className="rounded-lg border border-teal-200 bg-teal-50 px-3 py-2 text-xs font-medium text-teal-900">{notice}</p>}
+      {notice && <p className="rounded-lg border border-teal-200 bg-teal-50 px-3.5 py-2 text-sm font-medium text-teal-900">{notice}</p>}
       {actionError && <ErrorNote error={actionError} />}
-      <div className="overflow-x-auto rounded-xl border border-slate-200 bg-white shadow-2xs">
-        <table className="w-full border-collapse text-left text-sm">
-          <caption className="sr-only">Failed delivery (NDR) cases</caption>
-          <thead>
-            <tr className="border-b border-slate-200 bg-slate-50 text-xs font-semibold uppercase tracking-wide text-slate-600">
-              <th scope="col" className="px-4 py-3">Order</th>
-              <th scope="col" className="px-4 py-3">Attempts</th>
-              <th scope="col" className="px-4 py-3">Case status</th>
-              <th scope="col" className="px-4 py-3">Customer statement</th>
-              <th scope="col" className="px-4 py-3">Dispute / reattempt</th>
-              <th scope="col" className="px-4 py-3">Actions</th>
-            </tr>
-          </thead>
-          <tbody className="divide-y divide-slate-200">
-            {orders.map((order) => {
-              const ndr = order.ndr_case!
-              const st = ndr.customer_statement
-              const meta = STATUS_LABELS[ndr.status]
-              const isBusy = busyId === order.order_id
-              const canOfd = order.state === 'NDR'
-              const canSecondNdr = order.state === 'OUT_FOR_DELIVERY'
-              return (
-                <tr key={order.order_id} className="align-top hover:bg-slate-50/60">
-                  <td className="px-4 py-3">
-                    <Link to={`/orders/${order.order_id}`} className="font-mono font-semibold text-teal-800 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-700 rounded-xs">
-                      {order.merchant_order_id}
-                    </Link>
-                    <div className="text-xs text-slate-500">{order.order_id}</div>
-                    <div className="mt-0.5 text-sm font-medium text-slate-900">{order.customer.name}</div>
-                  </td>
-                  <td className="px-4 py-3">
-                    <div className="font-medium text-slate-900 tabular">{order.attempt_count}</div>
-                    <div className="mt-1 flex flex-wrap gap-1">
-                      {ndr.attempts.map((a) => (
-                        <span key={a.courier_event_id} className="inline-flex rounded-md border border-slate-200 bg-slate-50 px-2 py-0.5 text-xs text-slate-700">
-                          #{a.attempt_no}: {REASON_LABELS[a.reason] ?? a.reason}
-                        </span>
-                      ))}
-                    </div>
-                  </td>
-                  <td className="px-4 py-3">
-                    <span className={`inline-flex items-center rounded-md border px-2 py-0.5 text-xs font-medium ${meta.classes}`}>
-                      {meta.text}
-                    </span>
-                  </td>
-                  <td className="px-4 py-3 text-xs text-slate-700">
-                    {st ? (
-                      <div className="space-y-1">
-                        <div>Courier visited: <span className="font-medium">{st.courier_visited}</span></div>
-                        <div>Courier called: <span className="font-medium">{st.courier_called}</span></div>
-                        {st.next_slot && <div>Next slot: <span className="font-medium">{st.next_slot}</span></div>}
-                        <SourceChip source="customer_reported" />
-                      </div>
-                    ) : <span className="text-slate-500">No statement yet</span>}
-                  </td>
-                  <td className="px-4 py-3 text-xs text-slate-700">
-                    {ndr.dispute_id && (
-                      <div className="mb-1">
-                        <span className="font-mono font-medium text-slate-900">{ndr.dispute_id}</span>
-                        <div className="text-rose-800">Attempt disputed / customer-reported</div>
-                      </div>
-                    )}
-                    {ndr.reattempt_requested_for ? <div>{formatSlotDate(ndr.reattempt_requested_for)}</div> : !ndr.dispute_id && '—'}
-                  </td>
-                  <td className="px-4 py-3">
-                    <div className="flex flex-col items-start gap-1.5">
-                      <Link to={`/orders/${order.order_id}`} className="text-xs font-medium text-teal-800 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-700 rounded-xs">
-                        Open order
+      <div className="card overflow-hidden">
+        <div className="overflow-x-auto">
+          <table className="w-full border-collapse text-left text-[15px]">
+            <caption className="sr-only">Failed delivery (NDR) cases</caption>
+            <thead>
+              <tr className="border-b border-slate-200 bg-slate-50 text-sm font-medium text-slate-600">
+                <th scope="col" className="px-5 py-3.5">Order</th>
+                <th scope="col" className="px-5 py-3.5">Attempts</th>
+                <th scope="col" className="px-5 py-3.5">Case status</th>
+                <th scope="col" className="px-5 py-3.5">Customer statement</th>
+                <th scope="col" className="px-5 py-3.5">Dispute / reattempt</th>
+                <th scope="col" className="px-5 py-3.5">Actions</th>
+              </tr>
+            </thead>
+            <tbody className="divide-y divide-slate-100">
+              {orders.map((order) => {
+                const ndr = order.ndr_case!
+                const st = ndr.customer_statement
+                const meta = STATUS_LABELS[ndr.status]
+                const isBusy = busyId === order.order_id
+                const canOfd = order.state === 'NDR'
+                const canSecondNdr = order.state === 'OUT_FOR_DELIVERY'
+                return (
+                  <tr key={order.order_id} className="align-top transition-colors duration-150 hover:bg-slate-50">
+                    <td className="px-5 py-3.5 text-[15px]">
+                      <Link to={`/orders/${order.order_id}`} className="font-mono font-semibold text-neem tabular transition-colors duration-150 hover:underline rounded-lg">
+                        {order.merchant_order_id}
                       </Link>
-                      <button type="button" disabled={!canOfd || isBusy} title={canOfd ? undefined : 'Enabled when order state is NDR'} onClick={() => void runSim(order.order_id, 'OUT_FOR_DELIVERY', 'Simulated out for delivery')} className={btnCls}>
-                        Simulate: out for delivery
-                      </button>
-                      {!canOfd && <span className="text-[11px] text-slate-500">Needs NDR state</span>}
-                      <button type="button" disabled={!canSecondNdr || isBusy} title={canSecondNdr ? undefined : 'Enabled when order state is Out for delivery'} onClick={() => void runSim(order.order_id, 'NDR', 'Simulated 2nd NDR')} className={btnCls}>
-                        Simulate 2nd NDR
-                      </button>
-                      {!canSecondNdr && <span className="text-[11px] text-slate-500">Needs Out for delivery</span>}
-                      <Link to={`/orders/${order.order_id}`} title="Opens the order, where the AI call starts" className={`inline-block ${btnCls}`}>
-                        Recovery call
-                      </Link>
-                      <span className="text-[11px] text-slate-600">Opens the order, where the AI call starts</span>
-                    </div>
-                  </td>
-                </tr>
-              )
-            })}
-          </tbody>
-        </table>
+                      <div className="text-[13px] text-slate-600 tabular">{order.order_id}</div>
+                      <div className="mt-0.5 text-[15px] font-medium text-ink">{order.customer.name}</div>
+                    </td>
+                    <td className="px-5 py-3.5 text-[15px]">
+                      <div className="font-medium text-ink tabular">{order.attempt_count}</div>
+                      <div className="mt-1 flex flex-wrap gap-1.5">
+                        {ndr.attempts.map((a) => (
+                          <span key={a.courier_event_id} className="inline-flex rounded-full border border-slate-200 bg-slate-50 px-2.5 py-0.5 text-[13px] text-slate-700 tabular">
+                            #{a.attempt_no}: {REASON_LABELS[a.reason] ?? a.reason}
+                          </span>
+                        ))}
+                      </div>
+                    </td>
+                    <td className="px-5 py-3.5 text-[15px]">
+                      <span className={`inline-flex items-center rounded-full border px-2.5 py-0.5 text-[13px] font-medium ${meta.classes}`}>
+                        {meta.text}
+                      </span>
+                    </td>
+                    <td className="px-5 py-3.5 text-sm text-slate-700">
+                      {st ? (
+                        <div className="space-y-1">
+                          <div>Courier visited: <span className="font-medium text-ink">{st.courier_visited}</span></div>
+                          <div>Courier called: <span className="font-medium text-ink">{st.courier_called}</span></div>
+                          {st.next_slot && <div>Next slot: <span className="font-medium text-ink">{st.next_slot}</span></div>}
+                          <SourceChip source="customer_reported" />
+                        </div>
+                      ) : <span className="text-slate-600">No statement yet</span>}
+                    </td>
+                    <td className="px-5 py-3.5 text-sm text-slate-700">
+                      {ndr.dispute_id && (
+                        <div className="mb-1">
+                          <span className="font-mono font-medium text-ink tabular">{ndr.dispute_id}</span>
+                          <div className="text-rose-800 text-[13px]">Attempt disputed / customer-reported</div>
+                        </div>
+                      )}
+                      {ndr.reattempt_requested_for ? <div className="tabular">{formatSlotDate(ndr.reattempt_requested_for)}</div> : !ndr.dispute_id && '—'}
+                    </td>
+                    <td className="px-5 py-3.5 text-[15px]">
+                      <div className="flex flex-col items-start gap-2">
+                        <Link to={`/orders/${order.order_id}`} className="text-sm font-medium text-neem transition-colors duration-150 hover:underline rounded-lg">
+                          Open order
+                        </Link>
+                        <button type="button" disabled={!canOfd || isBusy} title={canOfd ? undefined : 'Enabled when order state is NDR'} onClick={() => void runSim(order.order_id, 'OUT_FOR_DELIVERY', 'Simulated out for delivery')} className={btnCls}>
+                          Simulate: out for delivery
+                        </button>
+                        {!canOfd && <span className="text-[13px] text-slate-600">Needs NDR state</span>}
+                        <button type="button" disabled={!canSecondNdr || isBusy} title={canSecondNdr ? undefined : 'Enabled when order state is Out for delivery'} onClick={() => void runSim(order.order_id, 'NDR', 'Simulated 2nd NDR')} className={btnCls}>
+                          Simulate 2nd NDR
+                        </button>
+                        {!canSecondNdr && <span className="text-[13px] text-slate-600">Needs Out for delivery</span>}
+                        <Link to={`/orders/${order.order_id}`} title="Opens the order, where the AI call starts" className={`inline-block ${btnCls}`}>
+                          Recovery call
+                        </Link>
+                        <span className="text-[13px] text-slate-600">Opens the order, where the AI call starts</span>
+                      </div>
+                    </td>
+                  </tr>
+                )
+              })}
+            </tbody>
+          </table>
+        </div>
       </div>
     </div>
   )

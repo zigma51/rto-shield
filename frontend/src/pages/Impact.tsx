@@ -29,30 +29,30 @@ function ModelCard({ model }: { model: Record<string, unknown> }) {
   const maxImp = Math.max(0.01, ...features.map((f) => f.importance))
 
   return (
-    <section aria-labelledby="model-card-heading" className="rounded-xl border border-slate-200 bg-white p-5 shadow-2xs space-y-4">
+    <section aria-labelledby="model-card-heading" className="card p-5 space-y-4">
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <h2 id="model-card-heading" className="text-base font-semibold text-slate-900">
+        <h2 id="model-card-heading" className="section-title">
           BigQuery ML holdout (synthetic data)
         </h2>
-        <span className="rounded-md border border-dashed border-slate-300 bg-white px-2 py-0.5 text-xs font-medium text-slate-600">
+        <span className="rounded-full border border-dashed border-slate-300 bg-white px-2.5 py-0.5 text-[13px] font-medium text-slate-600">
           {modelType}
         </span>
       </div>
       {auc && (
         <p className="text-sm text-slate-700">
-          Holdout ROC AUC: <span className="font-semibold text-slate-900 tabular">{auc}</span>
+          Holdout ROC AUC: <span className="font-semibold text-ink tabular">{auc}</span>
         </p>
       )}
       {features.length > 0 && (
-        <ul className="space-y-2.5">
+        <ul className="space-y-3">
           {features.map((f) => (
-            <li key={f.name} className="text-xs">
-              <div className="flex justify-between gap-2 text-slate-800">
+            <li key={f.name} className="text-[15px]">
+              <div className="flex justify-between gap-2 text-ink">
                 <span>{f.name}</span>
                 <span className="font-semibold tabular">{(f.importance * 100).toFixed(1)}%</span>
               </div>
-              <div aria-hidden="true" className="mt-1 h-1.5 w-full overflow-hidden rounded-full bg-slate-100">
-                <div className="h-full rounded-full bg-teal-700" style={{ width: `${Math.min(100, (f.importance / maxImp) * 100)}%` }} />
+              <div aria-hidden="true" className="mt-1.5 h-1.5 w-full overflow-hidden rounded-full bg-slate-100">
+                <div className="h-full rounded-full bg-neem" style={{ width: `${Math.min(100, (f.importance / maxImp) * 100)}%` }} />
               </div>
             </li>
           ))}
@@ -94,9 +94,9 @@ export function Impact() {
     : null
 
   return (
-    <div className="space-y-5">
+    <div className="space-y-8">
       <header className="space-y-3">
-        <h1 className="text-2xl font-semibold tracking-tight text-slate-900">
+        <h1 className="page-title">
           Impact (simulated)
         </h1>
         <div role="note" className="rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm font-medium text-amber-900">
@@ -110,7 +110,7 @@ export function Impact() {
           <button
             type="button"
             onClick={() => void load()}
-            className="rounded-lg border border-slate-300 bg-white px-3.5 py-1.5 text-sm font-medium text-slate-800 hover:bg-slate-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-700"
+            className="btn-secondary transition-colors duration-150"
           >
             Retry
           </button>
@@ -119,9 +119,9 @@ export function Impact() {
         <div role="status" className="space-y-4">
           <span className="sr-only">Loading simulated impact metrics</span>
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
-            <div className="h-28 animate-pulse rounded-xl bg-slate-200" />
-            <div className="h-28 animate-pulse rounded-xl bg-slate-200" />
-            <div className="h-28 animate-pulse rounded-xl bg-slate-200" />
+            <div className="h-28 rounded-xl bg-slate-200" />
+            <div className="h-28 rounded-xl bg-slate-200" />
+            <div className="h-28 rounded-xl bg-slate-200" />
           </div>
         </div>
       ) : (
@@ -131,8 +131,8 @@ export function Impact() {
           </section>
 
           {chartData && baseline && shield && (
-            <section aria-labelledby="rto-chart-heading" className="rounded-xl border border-slate-200 bg-white p-5 shadow-2xs space-y-3">
-              <h2 id="rto-chart-heading" className="text-base font-semibold text-slate-900">
+            <section aria-labelledby="rto-chart-heading" className="card p-5 space-y-4">
+              <h2 id="rto-chart-heading" className="section-title">
                 Return rate: without vs with RTO Shield
               </h2>
               <div
@@ -142,10 +142,18 @@ export function Impact() {
               >
                 <ResponsiveContainer width="100%" height="100%">
                   <BarChart data={chartData} margin={{ top: 8, right: 16, left: 0, bottom: 8 }}>
-                    <XAxis dataKey="name" tick={{ fontSize: 12, fill: '#334155' }} />
-                    <YAxis unit="%" tick={{ fontSize: 12, fill: '#334155' }} />
-                    <Tooltip formatter={(val) => [`${val}%`, 'Return rate']} />
-                    <Bar dataKey="rate" radius={[6, 6, 0, 0]} maxBarSize={72}>
+                    <XAxis dataKey="name" tick={{ fontSize: 13, fill: '#334155' }} />
+                    <YAxis unit="%" tick={{ fontSize: 13, fill: '#334155' }} />
+                    <Tooltip
+                      formatter={(val) => [`${val}%`, 'Return rate']}
+                      contentStyle={{
+                        borderRadius: '8px',
+                        border: '1px solid #e2e8f0',
+                        boxShadow: '0 1px 2px 0 rgb(0 0 0 / 0.05)',
+                        fontSize: '13px',
+                      }}
+                    />
+                    <Bar dataKey="rate" radius={[6, 6, 0, 0]} maxBarSize={72} isAnimationActive={false}>
                       {chartData.map((entry) => (
                         <Cell key={entry.name} fill={entry.fill} />
                       ))}

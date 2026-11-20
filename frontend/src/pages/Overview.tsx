@@ -87,13 +87,13 @@ export function Overview() {
     .slice(0, 8)
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-8">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div>
-          <h1 className="text-2xl font-semibold tracking-tight text-slate-900">
+          <h1 className="page-title">
             Overview
           </h1>
-          <p className="mt-0.5 text-sm text-slate-600">
+          <p className="mt-1 text-sm text-slate-600">
             Live COD risk routing and recovery queue
           </p>
         </div>
@@ -102,7 +102,10 @@ export function Overview() {
 
       {metricsError && <ErrorNote error={metricsError} />}
 
-      <section aria-label="Key metrics" className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-5">
+      <section
+        aria-label="Key metrics"
+        className="card grid grid-cols-2 lg:grid-cols-5 divide-x divide-y lg:divide-y-0 divide-slate-200 overflow-hidden"
+      >
         <KpiTile
           label="COD orders"
           value={showDash ? '—' : metrics.cod_orders}
@@ -131,86 +134,13 @@ export function Overview() {
       </section>
 
       <section
-        aria-labelledby="risk-mix-heading"
-        className="rounded-xl border border-slate-200 bg-white p-5 shadow-2xs"
-      >
-        <div className="flex items-center justify-between gap-2">
-          <h2 id="risk-mix-heading" className="text-base font-semibold text-slate-900">
-            Risk mix
-          </h2>
-          <SourceChip source="model_inferred" />
-        </div>
-
-        <div className="mt-4">
-          {metricsError ? (
-            <p className="text-sm text-slate-500">Risk mix unavailable.</p>
-          ) : totalBands > 0 ? (
-            <div className="h-12 w-full">
-              <ResponsiveContainer
-                width="100%"
-                height={48}
-                initialDimension={{ width: 600, height: 48 }}
-              >
-                <BarChart
-                  layout="vertical"
-                  data={chartData}
-                  margin={{ top: 4, right: 4, bottom: 4, left: 4 }}
-                >
-                  <XAxis type="number" hide domain={[0, totalBands]} />
-                  <YAxis type="category" dataKey="name" hide />
-                  <Tooltip />
-                  {BAND_SERIES.map(({ key, label, color }) => (
-                    <Bar
-                      key={key}
-                      dataKey={key}
-                      name={label}
-                      stackId="risk"
-                      fill={color}
-                      barSize={24}
-                      isAnimationActive={false}
-                    />
-                  ))}
-                </BarChart>
-              </ResponsiveContainer>
-            </div>
-          ) : (
-            <div
-              className="flex h-6 w-full items-center justify-center rounded-md bg-slate-100 text-xs text-slate-500"
-              aria-label="No scored orders in risk mix"
-            >
-              No scored orders yet
-            </div>
-          )}
-
-          <ul
-            aria-label="Risk band counts"
-            className="mt-3 flex flex-wrap items-center gap-x-6 gap-y-2 text-sm"
-          >
-            {BAND_SERIES.map(({ key, label, color }) => (
-              <li key={key} className="flex items-center gap-2">
-                <span
-                  className="inline-block h-3 w-3 rounded-xs shrink-0"
-                  style={{ backgroundColor: color }}
-                  aria-hidden="true"
-                />
-                <span className="font-medium text-slate-700">{label}</span>
-                <span className="tabular font-semibold text-slate-900">
-                  {showDash ? '—' : bandCounts[key]}
-                </span>
-              </li>
-            ))}
-          </ul>
-        </div>
-      </section>
-
-      <section
         aria-labelledby="needs-attention-heading"
-        className="rounded-xl border border-slate-200 bg-white p-5 shadow-2xs"
+        className="card border-l-4 border-saffron p-5"
       >
         <div className="flex items-center justify-between gap-2">
           <h2
             id="needs-attention-heading"
-            className="text-base font-semibold text-slate-900"
+            className="section-title"
           >
             Needs attention
           </h2>
@@ -221,7 +151,7 @@ export function Overview() {
           {ordersError && <ErrorNote error={ordersError} />}
 
           {!ordersError && ordersData === null && (
-            <p className="py-6 text-center text-sm text-slate-500">
+            <p className="py-6 text-left text-sm text-slate-600">
               Loading orders…
             </p>
           )}
@@ -235,10 +165,10 @@ export function Overview() {
               {attentionOrders.map((order) => (
                 <li
                   key={order.order_id}
-                  className="flex flex-wrap items-center justify-between gap-3 py-3 first:pt-0 last:pb-0"
+                  className="flex flex-wrap items-center justify-between gap-3 py-3.5 first:pt-0 last:pb-0"
                 >
                   <div className="flex min-w-0 flex-wrap items-center gap-3">
-                    <span className="font-medium text-slate-900">
+                    <span className="text-[15px] font-medium text-ink">
                       {order.customer.name}
                     </span>
                     <RiskBadge
@@ -252,7 +182,7 @@ export function Overview() {
                   </div>
                   <Link
                     to={`/orders/${order.order_id}`}
-                    className="inline-flex items-center rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-sm font-medium text-slate-700 hover:bg-slate-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-700"
+                    className="btn-secondary inline-flex items-center transition-colors duration-150"
                   >
                     Open
                   </Link>
@@ -260,6 +190,79 @@ export function Overview() {
               ))}
             </ul>
           )}
+        </div>
+      </section>
+
+      <section
+        aria-labelledby="risk-mix-heading"
+        className="card p-5"
+      >
+        <div className="flex items-center justify-between gap-2">
+          <h2 id="risk-mix-heading" className="section-title">
+            Risk mix
+          </h2>
+          <SourceChip source="model_inferred" />
+        </div>
+
+        <div className="mt-4">
+          {metricsError ? (
+            <p className="text-sm text-slate-600">Risk mix unavailable.</p>
+          ) : totalBands > 0 ? (
+            <div className="h-3 w-full overflow-hidden rounded-full bg-slate-100">
+              <ResponsiveContainer
+                width="100%"
+                height={12}
+                initialDimension={{ width: 600, height: 12 }}
+              >
+                <BarChart
+                  layout="vertical"
+                  data={chartData}
+                  margin={{ top: 0, right: 0, bottom: 0, left: 0 }}
+                >
+                  <XAxis type="number" hide domain={[0, totalBands]} />
+                  <YAxis type="category" dataKey="name" hide />
+                  <Tooltip />
+                  {BAND_SERIES.map(({ key, label, color }) => (
+                    <Bar
+                      key={key}
+                      dataKey={key}
+                      name={label}
+                      stackId="risk"
+                      fill={color}
+                      barSize={12}
+                      isAnimationActive={false}
+                    />
+                  ))}
+                </BarChart>
+              </ResponsiveContainer>
+            </div>
+          ) : (
+            <div
+              className="flex h-3 w-full items-center justify-center rounded-full bg-slate-100 text-[13px] text-slate-600"
+              aria-label="No scored orders in risk mix"
+            >
+              No scored orders yet
+            </div>
+          )}
+
+          <ul
+            aria-label="Risk band counts"
+            className="mt-3 flex flex-wrap items-center gap-x-6 gap-y-2 text-sm"
+          >
+            {BAND_SERIES.map(({ key, label, color }) => (
+              <li key={key} className="flex items-center gap-2">
+                <span
+                  className="inline-block h-3 w-3 rounded-full shrink-0"
+                  style={{ backgroundColor: color }}
+                  aria-hidden="true"
+                />
+                <span className="font-medium text-slate-700">{label}</span>
+                <span className="tabular font-semibold text-ink">
+                  {showDash ? '—' : bandCounts[key]}
+                </span>
+              </li>
+            ))}
+          </ul>
         </div>
       </section>
     </div>

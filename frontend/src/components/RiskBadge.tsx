@@ -38,7 +38,7 @@ export function RiskBadge({
 }) {
   if (band === null) {
     return (
-      <span className="inline-flex items-center gap-1 rounded-full border border-slate-200 bg-slate-100 px-2.5 py-0.5 text-xs font-medium text-slate-700">
+      <span className="inline-flex items-center gap-1 rounded-full border border-slate-200 bg-slate-100 px-2.5 py-0.5 text-[13px] font-medium whitespace-nowrap text-slate-700">
         <Shield className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
         <span>Not scored</span>
       </span>
@@ -48,7 +48,7 @@ export function RiskBadge({
   const { label, classes, Icon } = BAND_STYLES[band]
   return (
     <span
-      className={`inline-flex items-center gap-1 rounded-full border px-2.5 py-0.5 text-xs font-medium ${classes}`}
+      className={`inline-flex items-center gap-1 rounded-full border px-2.5 py-0.5 text-[13px] font-medium whitespace-nowrap ${classes}`}
     >
       <Icon className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
       <span>{label}</span>

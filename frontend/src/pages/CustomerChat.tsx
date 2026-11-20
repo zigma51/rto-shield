@@ -52,9 +52,9 @@ export function CustomerChat() {
 
   if (error instanceof ApiError && error.status === 404) {
     return (
-      <div className="flex min-h-[100dvh] flex-col items-center justify-center gap-3 bg-slate-100 p-6 text-center">
-        <p className="text-base font-medium text-slate-800">We couldn&apos;t find this order.</p>
-        <Link to="/orders" className="rounded-lg bg-teal-700 px-4 py-2 text-sm font-medium text-white hover:bg-teal-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-700">
+      <div className="flex min-h-[100dvh] flex-col items-center justify-center gap-3 bg-ground text-ink p-6 text-center">
+        <p className="text-base font-medium text-ink">We couldn&apos;t find this order.</p>
+        <Link to="/orders" className="btn-primary transition-colors duration-150">
           Back to orders
         </Link>
       </div>
@@ -63,7 +63,7 @@ export function CustomerChat() {
 
   if (!data) {
     return (
-      <div className="flex min-h-[100dvh] items-center justify-center bg-slate-100 p-6">
+      <div className="flex min-h-[100dvh] items-center justify-center bg-ground text-ink p-6">
         {error ? <ErrorNote error={error} /> : <p className="text-sm text-slate-600">Loading chat…</p>}
       </div>
     )
@@ -73,24 +73,24 @@ export function CustomerChat() {
   const merchantName = order.merchant_id === 'kesar-demo' ? 'Kesar & Co. Ayurveda' : order.merchant_id
 
   return (
-    <div className="min-h-[100dvh] bg-slate-100 sm:flex sm:items-center sm:justify-center sm:p-4">
-      <div className="mx-auto flex h-[100dvh] w-full max-w-sm flex-col overflow-hidden bg-white sm:h-[700px] sm:rounded-3xl sm:border sm:border-slate-200 sm:shadow-sm">
+    <div className="min-h-[100dvh] bg-ground text-ink sm:flex sm:items-center sm:justify-center sm:p-4">
+      <div className="mx-auto flex h-[100dvh] w-full max-w-sm flex-col overflow-hidden bg-white sm:h-[700px] sm:rounded-2xl sm:border sm:border-slate-200">
         <header className="shrink-0 border-b border-slate-200 bg-white">
           <div className="flex items-center justify-between gap-2 px-3.5 py-2.5">
             <div className="flex min-w-0 items-center gap-2.5">
-              <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-teal-700 text-xs font-semibold text-white">{initialsFor(merchantName)}</div>
+              <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-neem text-[13px] font-semibold text-white">{initialsFor(merchantName)}</div>
               <div className="min-w-0">
-                <p className="truncate text-sm font-semibold text-slate-900">{merchantName}</p>
-                <p className="text-xs text-slate-600">AI assistant · simulated chat</p>
+                <p className="truncate text-sm font-semibold text-ink">{merchantName}</p>
+                <p className="text-[13px] text-slate-600">AI assistant · simulated chat</p>
               </div>
             </div>
             <SimulatedTag />
           </div>
-          <p className="border-t border-teal-100 bg-teal-50 px-3.5 py-1 text-[11px] font-medium text-teal-900">
+          <p className="border-t border-teal-100 bg-teal-50 px-3.5 py-1.5 text-[13px] font-medium text-teal-900">
             Demo simulation — not real WhatsApp. Messages stay inside this demo.
           </p>
-          <details className="border-t border-slate-200 bg-slate-50 px-3.5 py-1.5 text-xs text-slate-700">
-            <summary className="flex cursor-pointer list-none items-center justify-between font-medium text-slate-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-700">
+          <details className="border-t border-slate-200 bg-slate-50 px-3.5 py-2 text-[13px] text-slate-700">
+            <summary className="flex cursor-pointer list-none items-center justify-between font-medium text-ink tabular">
               <span>Order {order.merchant_order_id} · {inr(order.order_value_inr)}</span>
               <ChevronDown className="h-3.5 w-3.5 text-slate-500" aria-hidden="true" />
             </summary>
@@ -104,26 +104,26 @@ export function CustomerChat() {
         <main
           ref={scrollRef}
           onScroll={(e) => { nearBottomRef.current = e.currentTarget.scrollHeight - e.currentTarget.scrollTop - e.currentTarget.clientHeight < 80 }}
-          className="flex-1 min-h-0 overflow-y-auto bg-stone-100 px-3 py-4"
+          className="flex-1 min-h-0 overflow-y-auto bg-ground px-3 py-4"
         >
           <div role="log" aria-live="polite" aria-label="Conversation" className="flex flex-col gap-2.5">
             {messages.length === 0 && !sending && (
-              <p className="mx-auto my-8 max-w-[260px] text-center text-xs leading-relaxed text-slate-600">
+              <p className="mx-auto my-8 max-w-[260px] text-center text-sm leading-relaxed text-slate-600">
                 No messages yet. The assistant writes first for medium-risk orders, or you can say hello below.
               </p>
             )}
             {messages.map((line, idx) => <ChatBubble key={`${line.role}-${line.ts}-${idx}`} line={line} />)}
             {sending && (
-              <div role="status" className="flex items-center gap-1.5 self-start rounded-2xl border border-slate-200 bg-white px-3.5 py-2 text-xs text-slate-700">
-                <span className="h-1.5 w-1.5 rounded-full bg-teal-700 motion-safe:animate-pulse" aria-hidden="true" />
+              <div role="status" className="flex items-center gap-1.5 self-start rounded-xl border border-slate-200 bg-white px-3.5 py-2 text-[13px] text-slate-700">
+                <span className="h-1.5 w-1.5 rounded-full bg-neem" aria-hidden="true" />
                 <span>Assistant is typing…</span>
               </div>
             )}
             {sendError && (
-              <div role="status" className="self-end rounded-xl border border-amber-200 bg-amber-50 px-3 py-2 text-xs text-amber-900">
+              <div role="status" className="self-end rounded-xl border border-amber-200 bg-amber-50 px-3 py-2 text-[13px] text-amber-900">
                 <p>{sendError.message}</p>
                 {sendError.retryable && (
-                  <button type="button" onClick={() => void sendText(sendError.text)} className="mt-1 font-semibold text-teal-800 underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-700">
+                  <button type="button" onClick={() => void sendText(sendError.text)} className="mt-1 font-semibold text-neem underline transition-colors duration-150">
                     Retry
                   </button>
                 )}
@@ -134,7 +134,7 @@ export function CustomerChat() {
 
         <footer className="shrink-0 bg-white">
           {order.state === 'CANCELLED' ? (
-            <p className="border-t border-slate-200 bg-slate-50 px-3.5 py-3 text-center text-xs font-medium text-slate-700">This order has been cancelled.</p>
+            <p className="border-t border-slate-200 bg-slate-50 px-3.5 py-3 text-center text-sm font-medium text-slate-700">This order has been cancelled.</p>
           ) : (
             <>
               <QuickReplies replies={quickRepliesFor(order)} disabled={sending} onSelect={(t) => void sendText(t)} />

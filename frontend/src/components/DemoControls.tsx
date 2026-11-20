@@ -134,11 +134,11 @@ export function DemoControls() {
   }
 
   return (
-    <div className="flex items-center gap-2.5">
+    <div className="flex items-center gap-2.5 text-sm">
       {status && (
         <span
           role="status"
-          className={`text-xs font-medium ${
+          className={`text-sm font-medium ${
             status.isError ? 'text-amber-800' : 'text-slate-600'
           }`}
         >
@@ -150,9 +150,9 @@ export function DemoControls() {
         type="button"
         disabled={busy}
         onClick={() => setConfirmOpen(true)}
-        className="inline-flex items-center gap-1.5 rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-sm font-medium text-slate-700 hover:bg-slate-50 disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-700"
+        className="btn-secondary inline-flex items-center gap-1.5 transition-colors duration-150"
       >
-        <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
+        <RotateCcw className="h-4 w-4" aria-hidden="true" />
         <span>Reset demo</span>
       </button>
 
@@ -165,11 +165,11 @@ export function DemoControls() {
           aria-expanded={menuOpen}
           onClick={() => (menuOpen ? setMenuOpen(false) : openMenuAt(0))}
           onKeyDown={handleMenuButtonKeyDown}
-          className="inline-flex items-center gap-1.5 rounded-lg bg-teal-700 px-3 py-1.5 text-sm font-medium text-white hover:bg-teal-800 disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-700 focus-visible:ring-offset-1"
+          className="btn-primary inline-flex items-center gap-1.5 transition-colors duration-150"
         >
-          <Plus className="h-3.5 w-3.5" aria-hidden="true" />
+          <Plus className="h-4 w-4" aria-hidden="true" />
           <span>New order</span>
-          <ChevronDown className="h-3.5 w-3.5" aria-hidden="true" />
+          <ChevronDown className="h-4 w-4" aria-hidden="true" />
         </button>
 
         {menuOpen && (
@@ -188,7 +188,7 @@ export function DemoControls() {
                 role="menuitem"
                 onClick={() => void handleCreateOrder(template, label)}
                 onKeyDown={(e) => handleMenuItemKeyDown(e, index)}
-                className="flex w-full items-center px-3.5 py-2 text-left text-sm text-slate-700 hover:bg-slate-100 focus:bg-teal-50 focus:text-teal-900 focus:outline-none"
+                className="flex w-full items-center px-3.5 py-2 text-left text-sm text-ink transition-colors duration-150 hover:bg-slate-100 focus:bg-slate-100"
               >
                 {label}
               </button>

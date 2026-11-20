@@ -38,10 +38,10 @@ export function OrderDetail() {
     return (
       <div role="status" className="space-y-4">
         <span className="sr-only">Loading order</span>
-        <div className="h-16 animate-pulse rounded-xl bg-slate-200" />
-        <div className="grid gap-5 lg:grid-cols-3">
-          <div className="h-64 animate-pulse rounded-xl bg-slate-200" />
-          <div className="h-64 animate-pulse rounded-xl bg-slate-200 lg:col-span-2" />
+        <div className="h-16 rounded-xl bg-slate-200" />
+        <div className="grid gap-6 lg:grid-cols-3">
+          <div className="h-64 rounded-xl bg-slate-200" />
+          <div className="h-64 rounded-xl bg-slate-200 lg:col-span-2" />
         </div>
       </div>
     )
@@ -53,7 +53,7 @@ export function OrderDetail() {
         <ErrorNote error={error} />
         <Link
           to="/orders"
-          className="inline-flex items-center gap-1.5 rounded-xs text-sm font-medium text-teal-800 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-700"
+          className="inline-flex items-center gap-1.5 rounded-lg text-sm font-medium text-neem transition-colors duration-150 hover:underline"
         >
           <ArrowLeft className="h-4 w-4" aria-hidden="true" />
           Back to orders
@@ -79,19 +79,19 @@ export function OrderDetail() {
   }
 
   return (
-    <div className="space-y-5">
+    <div className="space-y-8">
       <header className="space-y-2 border-b border-slate-200 pb-4">
         <Link
           to="/orders"
-          className="inline-flex items-center gap-1.5 rounded-xs text-sm font-medium text-teal-800 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-700"
+          className="inline-flex items-center gap-1.5 rounded-lg text-sm font-medium text-neem transition-colors duration-150 hover:underline"
         >
           <ArrowLeft className="h-4 w-4" aria-hidden="true" />
           Back to orders
         </Link>
         <div className="flex flex-wrap items-center gap-2.5">
-          <h1 className="text-2xl font-semibold tracking-tight text-slate-900">
+          <h1 className="page-title tabular">
             Order {order.merchant_order_id}{' '}
-            <span className="font-mono text-sm font-normal text-slate-600">
+            <span className="font-mono text-sm font-normal text-slate-600 tabular">
               {order.order_id}
             </span>
           </h1>
@@ -101,48 +101,48 @@ export function OrderDetail() {
         </div>
         {order.next_action && (
           <p className="text-sm text-slate-700">
-            <span className="font-medium">Next action:</span> {order.next_action}
+            <span className="font-medium text-ink">Next action:</span> {order.next_action}
           </p>
         )}
       </header>
 
       {error && <ErrorNote error={error} />}
 
-      <div className="grid gap-5 lg:grid-cols-3">
-        <div className="space-y-5 lg:col-span-1">
+      <div className="grid gap-6 lg:grid-cols-3">
+        <div className="space-y-6 lg:col-span-1">
           <section
             aria-labelledby={customerHeadingId}
-            className="rounded-xl border border-slate-200 bg-white p-5 shadow-2xs"
+            className="card p-5"
           >
-            <h2 id={customerHeadingId} className="text-base font-semibold text-slate-900">
+            <h2 id={customerHeadingId} className="section-title">
               Customer &amp; items
             </h2>
             <div className="mt-3 space-y-1 text-sm">
-              <p className="font-medium text-slate-900">{order.customer.name}</p>
-              <p className="font-mono text-xs text-slate-700">{order.customer.phone}</p>
-              <p className="text-xs text-slate-700">
+              <p className="text-[15px] font-medium text-ink">{order.customer.name}</p>
+              <p className="font-mono text-[13px] text-slate-700 tabular">{order.customer.phone}</p>
+              <p className="text-[13px] text-slate-700">
                 Language:{' '}
                 {LANG_LABELS[order.customer.preferred_language] ??
                   order.customer.preferred_language}
               </p>
-              <p className="text-xs text-slate-700">
+              <p className="text-[13px] text-slate-700 tabular">
                 Previous orders: {order.customer.prior_orders} · Returned:{' '}
                 {order.customer.prior_rto}
               </p>
             </div>
-            <ul className="mt-3 divide-y divide-slate-100 border-t border-slate-100 pt-2 text-sm">
+            <ul className="mt-3 divide-y divide-slate-100 border-t border-slate-100 pt-2 text-[15px]">
               {order.items.map((item) => (
-                <li key={item.sku} className="flex justify-between gap-2 py-1.5">
-                  <span className="text-slate-800">
+                <li key={item.sku} className="flex justify-between gap-2 py-2">
+                  <span className="text-ink tabular">
                     {item.qty} × {item.name}
                   </span>
-                  <span className="font-medium text-slate-900">
+                  <span className="font-medium text-ink tabular">
                     <Money value={item.price_inr} />
                   </span>
                 </li>
               ))}
             </ul>
-            <div className="mt-2 flex justify-between border-t border-slate-200 pt-2 text-sm font-semibold text-slate-900">
+            <div className="mt-2 flex justify-between border-t border-slate-200 pt-2.5 text-[15px] font-semibold text-ink tabular">
               <span>Order total</span>
               <Money value={order.order_value_inr} />
             </div>
@@ -155,7 +155,7 @@ export function OrderDetail() {
           <CourierSimCard order={order} onChanged={refresh} />
         </div>
 
-        <div className="space-y-5 lg:col-span-2">
+        <div className="space-y-6 lg:col-span-2">
           <CallPanelSlot order={order} />
           <Timeline events={events} />
           <InteractionList interactions={interactions} />

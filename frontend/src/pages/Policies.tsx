@@ -45,9 +45,9 @@ export function Policies() {
   }
 
   return (
-    <div className="space-y-5">
+    <div className="space-y-8">
       <header className="space-y-1">
-        <h1 className="text-2xl font-semibold tracking-tight text-slate-900">
+        <h1 className="page-title">
           Policies
         </h1>
         <p className="text-sm text-slate-600">
@@ -69,7 +69,7 @@ export function Policies() {
           <button
             type="button"
             onClick={() => void load()}
-            className="rounded-lg border border-slate-300 bg-white px-3.5 py-1.5 text-sm font-medium text-slate-800 hover:bg-slate-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-700"
+            className="btn-secondary transition-colors duration-150"
           >
             Retry
           </button>
@@ -77,8 +77,8 @@ export function Policies() {
       ) : saved === null ? (
         <div role="status" className="space-y-4">
           <span className="sr-only">Loading merchant policy</span>
-          <div className="h-40 animate-pulse rounded-xl bg-slate-200" />
-          <div className="h-28 animate-pulse rounded-xl bg-slate-200" />
+          <div className="h-40 rounded-xl bg-slate-200" />
+          <div className="h-28 rounded-xl bg-slate-200" />
         </div>
       ) : (
         <PolicyForm key={JSON.stringify(saved)} policy={saved} onSave={handleSave} saving={saving} />

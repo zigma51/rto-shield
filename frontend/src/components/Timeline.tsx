@@ -36,9 +36,9 @@ export function Timeline({ events }: { events: TimelineEvent[] }) {
   return (
     <section
       aria-labelledby={headingId}
-      className="rounded-xl border border-slate-200 bg-white p-5 shadow-2xs"
+      className="card p-5"
     >
-      <h2 id={headingId} className="text-base font-semibold text-slate-900">
+      <h2 id={headingId} className="section-title">
         Timeline
       </h2>
       {events.length === 0 ? (
@@ -46,7 +46,10 @@ export function Timeline({ events }: { events: TimelineEvent[] }) {
           <EmptyState title="No timeline events yet" />
         </div>
       ) : (
-        <ol aria-label="Order timeline" className="mt-4 space-y-3">
+        <ol
+          aria-label="Order timeline"
+          className="mt-4 ml-2 border-l-2 border-slate-200 pl-5 space-y-4"
+        >
           {events.map((ev) => {
             const Icon = CHANNEL_ICON[ev.channel]
             const isBlocked = ev.type === 'POLICY_BLOCKED'
@@ -55,10 +58,16 @@ export function Timeline({ events }: { events: TimelineEvent[] }) {
             return (
               <li
                 key={ev.event_id}
-                className={`rounded-lg border border-slate-200 p-3.5 ${
+                className={`relative rounded-xl border border-slate-200 p-4 ${
                   isBlocked ? 'bg-amber-50/40 ring-1 ring-amber-300' : 'bg-white'
                 }`}
               >
+                <span
+                  aria-hidden="true"
+                  className={`absolute -left-[27px] top-5 h-2.5 w-2.5 rounded-full border-2 border-white ${
+                    isBlocked ? 'bg-saffron' : 'bg-neem'
+                  }`}
+                />
                 <div className="flex items-start justify-between gap-3">
                   <div className="flex items-start gap-2.5">
                     <Icon
@@ -66,7 +75,7 @@ export function Timeline({ events }: { events: TimelineEvent[] }) {
                       aria-hidden="true"
                     />
                     <div>
-                      <p className="text-sm font-medium text-slate-900">
+                      <p className="text-[15px] font-medium text-ink">
                         {isBlocked && (
                           <span className="mr-1.5 font-semibold text-amber-800">
                             Blocked by policy:
@@ -83,22 +92,22 @@ export function Timeline({ events }: { events: TimelineEvent[] }) {
                   </div>
                   <time
                     dateTime={ev.ts}
-                    className="tabular shrink-0 text-xs text-slate-600"
+                    className="tabular shrink-0 text-[13px] text-slate-600"
                   >
                     {relTime(ev.ts)}
                   </time>
                 </div>
 
                 {detailEntries.length > 0 && (
-                  <details className="mt-2.5 text-xs">
-                    <summary className="cursor-pointer font-medium text-slate-700 hover:text-slate-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-700 rounded-xs">
+                  <details className="mt-2.5 text-[13px]">
+                    <summary className="cursor-pointer font-medium text-slate-700 transition-colors duration-150 hover:text-ink rounded-lg">
                       Details
                     </summary>
-                    <dl className="mt-2 grid grid-cols-1 gap-1 rounded-md bg-slate-50 p-2.5 sm:grid-cols-2">
+                    <dl className="mt-2 grid grid-cols-1 gap-1 rounded-lg bg-slate-50 p-2.5 sm:grid-cols-2">
                       {detailEntries.map(([k, v]) => (
                         <div key={k} className="flex gap-1.5">
                           <dt className="font-mono text-slate-600">{k}:</dt>
-                          <dd className="break-all text-slate-900">
+                          <dd className="break-all text-ink">
                             {formatDetailValue(v)}
                           </dd>
                         </div>
