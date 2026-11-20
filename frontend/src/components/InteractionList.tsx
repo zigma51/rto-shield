@@ -1,6 +1,6 @@
 // OWNER: B
 import { useId } from 'react'
-import { relTime } from '../lib/format'
+import { outcomeLabel, relTime } from '../lib/format'
 import type { Channel, Interaction, Workflow } from '../lib/types'
 
 const CHANNEL_LABELS: Partial<Record<Channel, string>> = {
@@ -52,7 +52,7 @@ export function InteractionList({
               </div>
               {item.outcome && (
                 <p className="mt-1 text-sm font-medium text-slate-700">
-                  Outcome: {item.outcome}
+                  Outcome: {outcomeLabel(item.outcome)}
                 </p>
               )}
               {item.summary && (

@@ -1,6 +1,7 @@
 // OWNER: B
 import { AlertTriangle, CheckCircle2, PhoneCall } from 'lucide-react'
 import { useId, useState } from 'react'
+import { outcomeLabel } from '../lib/format'
 import type { Order, OrderState } from '../lib/types'
 import { CallControls } from './call/CallControls'
 import { LiveTranscript } from './call/LiveTranscript'
@@ -12,16 +13,6 @@ const CALLABLE_STATES: ReadonlySet<OrderState> = new Set([
   'HELD_FOR_REVIEW',
   'NDR',
 ])
-
-const OUTCOME_LABELS: Record<string, string> = {
-  CONFIRMED_PREPAID: 'Prepaid link sent (payment pending)',
-  CONFIRMED_COD: 'Staying COD',
-  ADDRESS_FIXED: 'Address fixed',
-  DECLINED: 'Customer declined',
-  HANDOFF: 'Handed to a person',
-  NDR_DISPUTED: 'Attempt disputed (customer-reported)',
-  NO_ANSWER: 'No answer',
-}
 
 /** Voice call panel on the order detail page powered by Gemini Live and backend tools. */
 export function CallPanelSlot({ order }: { order: Order }) {
@@ -38,7 +29,7 @@ export function CallPanelSlot({ order }: { order: Order }) {
     status === 'ending'
   const canCall = CALLABLE_STATES.has(order.state)
   const isUnavailable = Boolean(error && error.includes('Voice is unavailable'))
-  const outcomeLabel = (outcome && OUTCOME_LABELS[outcome]) || 'Call finished'
+  const outcomeText = outcomeLabel(outcome)
 
   return (
     <section
@@ -65,7 +56,7 @@ export function CallPanelSlot({ order }: { order: Order }) {
         <div className="space-y-3 rounded-lg border border-slate-200 bg-slate-50 p-4">
           <div className="flex items-center gap-2 text-sm font-semibold text-ink">
             <CheckCircle2 className="h-4 w-4 shrink-0 text-neem" aria-hidden="true" />
-            <span>{outcomeLabel}</span>
+            <span>{outcomeText}</span>
           </div>
           {summary && <p className="text-sm text-ink">{summary}</p>}
           <button
