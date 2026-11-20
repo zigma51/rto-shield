@@ -569,6 +569,7 @@ def _tool_record_ndr_statement(
     }
     order.ndr_case.customer_statement = statement
     order.ndr_case.status = "CUSTOMER_CONTACTED"
+    order.next_action = "Customer contacted; waiting for a reattempt slot"
     repo.save_order(order)
 
     title = (
@@ -626,9 +627,42 @@ def _tool_request_reattempt(
             channel,
         )
 
+    if order.ndr_case.customer_statement is None:
+        return ToolResult(
+            ok=False,
+            tool="request_reattempt",
+            policy_blocked=False,
+            message_for_agent=(
+                "First ask whether the courier visited and called, "
+                "record it, then request the reattempt."
+            ),
+            order_state=order.state,
+        )
+
     slot = parsed.slot.strip()
-    stmt = order.ndr_case.customer_statement or {}
-    if stmt.get("courier_visited") == "no":
+    next_step = (
+        f"Reattempt requested for {slot}. Tell the customer the courier will try "
+        "again around then and to keep the phone reachable. Ask if there is anything "
+        "else, WAIT for the answer, then call end_call."
+    )
+    if (
+        order.ndr_case.status == "REATTEMPT_REQUESTED"
+        and order.ndr_case.reattempt_requested_for == slot
+    ):
+        return ToolResult(
+            ok=True,
+            tool="request_reattempt",
+            message_for_agent="Reattempt requested.",
+            data={
+                "slot": slot,
+                "dispute_id": order.ndr_case.dispute_id,
+                "next_step": next_step,
+            },
+            order_state=order.state,
+        )
+
+    stmt = order.ndr_case.customer_statement
+    if stmt.get("courier_visited") == "no" and order.ndr_case.dispute_id is None:
         order.ndr_case.dispute_id = f"DSP-{order.order_id}"
         order.ndr_case.status = "DISPUTE_FILED"
         repo.save_order(order)
@@ -653,6 +687,7 @@ def _tool_request_reattempt(
 
     order.ndr_case.reattempt_requested_for = slot
     order.ndr_case.status = "REATTEMPT_REQUESTED"
+    order.next_action = f"Reattempt requested for {slot}; waiting for courier"
     repo.save_order(order)
     timeline.append_event(
         repo,
@@ -672,11 +707,7 @@ def _tool_request_reattempt(
         data={
             "slot": slot,
             "dispute_id": order.ndr_case.dispute_id,
-            "next_step": (
-                f"Reattempt requested for {slot}. Tell the customer the courier will try "
-                "again around then and to keep the phone reachable. Ask if there is anything "
-                "else, WAIT for the answer, then call end_call."
-            ),
+            "next_step": next_step,
         },
         order_state=order.state,
     )
