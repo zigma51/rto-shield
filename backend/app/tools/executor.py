@@ -16,6 +16,11 @@ from app.services.demo_templates import DEFAULT_POLICY
 logger = logging.getLogger(__name__)
 
 _CLOSED_STATES: set[str] = {"CANCELLED", "DELIVERED", "RTO_INITIATED"}
+_AWAITING_CUSTOMER_STATES: set[str] = {
+    "AWAITING_CONFIRMATION",
+    "AWAITING_CALL",
+    "HELD_FOR_REVIEW",
+}
 _BAND_ORDER: dict[RiskBand, int] = {"LOW": 0, "MEDIUM": 1, "HIGH": 2, "VERY_HIGH": 3}
 _READY_TOOLS: set[str] = {"confirm_intent", "update_address", "keep_cod"}
 _PINCODE_RE = re.compile(r"^\d{6}$")
@@ -210,11 +215,16 @@ def _tool_confirm_intent(
         )
         logger.info("order_id=%s event_type=INTENT_DECLINED", order.order_id)
 
+    next_step = (
+        "Order confirmed. Continue with the remaining goals, then ask if they need anything else."
+        if parsed.confirmed
+        else "Thank them politely and end the call with end_call."
+    )
     return ToolResult(
         ok=True,
         tool="confirm_intent",
         message_for_agent="Recorded. Thank you.",
-        data={"confirmed": parsed.confirmed},
+        data={"confirmed": parsed.confirmed, "next_step": next_step},
         order_state=order.state,
     )
 
@@ -329,6 +339,9 @@ def _tool_update_address(
         data={
             "address_status": order.address_status,
             "missing_fields": updated_addr.missing_fields,
+            "next_step": (
+                "Address saved. Tell the customer it is saved. Continue with the remaining goals."
+            ),
         },
         order_state=order.state,
     )
@@ -424,7 +437,14 @@ def _tool_send_prepaid_offer(
             "Payment link sent. Payment is complete only when it is confirmed; "
             "do not say it is paid."
         ),
-        data={"link_url": link["url"], "amount_inr": link["amount_inr"]},
+        data={
+            "link_url": link["url"],
+            "amount_inr": link["amount_inr"],
+            "next_step": (
+                "Link sent. Say it only starts payment and is not complete. "
+                "Ask if they have any question, then continue."
+            ),
+        },
         order_state=order.state,
     )
 
@@ -473,6 +493,7 @@ def _tool_keep_cod(
         ok=True,
         tool="keep_cod",
         message_for_agent="Noted: cash on delivery.",
+        data={"next_step": "Noted. Confirm cash on delivery, then ask if they need anything else."},
         order_state=order.state,
     )
 
@@ -507,7 +528,11 @@ def _tool_record_delivery_availability(
         ok=True,
         tool="record_delivery_availability",
         message_for_agent="Delivery preference noted.",
-        data={"preferred_slot": slot, "instructions": parsed.instructions},
+        data={
+            "preferred_slot": slot,
+            "instructions": parsed.instructions,
+            "next_step": "Slot noted. Repeat it back, then continue.",
+        },
         order_state=order.state,
     )
 
@@ -565,7 +590,14 @@ def _tool_record_ndr_statement(
         ok=True,
         tool="record_ndr_statement",
         message_for_agent="Statement recorded.",
-        data=statement,
+        data={
+            **statement,
+            "next_step": (
+                "Statement recorded as the customer's account, not proof. Now ask what day "
+                "and time they will be available and any delivery instructions, repeat the "
+                "slot back, then call request_reattempt."
+            ),
+        },
         order_state=order.state,
     )
 
@@ -637,7 +669,15 @@ def _tool_request_reattempt(
         ok=True,
         tool="request_reattempt",
         message_for_agent="Reattempt requested.",
-        data={"slot": slot, "dispute_id": order.ndr_case.dispute_id},
+        data={
+            "slot": slot,
+            "dispute_id": order.ndr_case.dispute_id,
+            "next_step": (
+                f"Reattempt requested for {slot}. Tell the customer the courier will try "
+                "again around then and to keep the phone reachable. Ask if there is anything "
+                "else, WAIT for the answer, then call end_call."
+            ),
+        },
         order_state=order.state,
     )
 
@@ -674,7 +714,12 @@ def _tool_request_human_handoff(
         ok=True,
         tool="request_human_handoff",
         message_for_agent="A team member will follow up.",
-        data={"reason": reason},
+        data={
+            "reason": reason,
+            "next_step": (
+                "Tell the customer a person from the merchant will follow up, then call end_call."
+            ),
+        },
         order_state=order.state,
     )
 
@@ -687,11 +732,47 @@ def _tool_end_call(
     channel: Channel,
     interaction_id: str | None,
 ) -> ToolResult:
-    """Acknowledge call completion without mutating the order."""
-    _ = (repo, policy, channel, interaction_id)
+    """Acknowledge call completion without mutating the order, guarding unmet voice goals."""
+    _ = (repo, policy, interaction_id)
     parsed = _parse_args(_EndCallArgs, args)
     if parsed is None or not parsed.summary.strip():
         return _invalid_args("end_call", order)
+
+    if channel == "VOICE" and order.next_action != "Merchant follow-up needed":
+        if order.ndr_case is not None:
+            if order.ndr_case.status == "OPEN":
+                return ToolResult(
+                    ok=False,
+                    tool="end_call",
+                    policy_blocked=False,
+                    message_for_agent=(
+                        "Not finished: ask what happened with the delivery and "
+                        "record it before ending."
+                    ),
+                    order_state=order.state,
+                )
+            if order.ndr_case.status == "CUSTOMER_CONTACTED":
+                return ToolResult(
+                    ok=False,
+                    tool="end_call",
+                    policy_blocked=False,
+                    message_for_agent=(
+                        "Not finished: ask for a delivery slot and request the "
+                        "reattempt before ending."
+                    ),
+                    order_state=order.state,
+                )
+        elif order.intent_status == "UNKNOWN" and order.state in _AWAITING_CUSTOMER_STATES:
+            return ToolResult(
+                ok=False,
+                tool="end_call",
+                policy_blocked=False,
+                message_for_agent=(
+                    "Not finished: ask whether the customer still wants the order and "
+                    "record it before ending."
+                ),
+                order_state=order.state,
+            )
 
     return ToolResult(
         ok=True,
@@ -748,7 +829,7 @@ def execute(
                 message_for_agent="Order not found.",
             )
 
-        if order.state in _CLOSED_STATES:
+        if order.state in _CLOSED_STATES and tool_name != "end_call":
             return _block(
                 repo,
                 order,
