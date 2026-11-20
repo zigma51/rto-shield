@@ -32,3 +32,12 @@ Drop this folder at the root of your new repo **after** the build starts. `AGENT
 - P4: GCP project + billing + APIs + paid AI Studio key + secrets (D1). Read the event T&C on whether code may be written before the start — this kit deliberately contains no application code.
 - P2: run Google's official Gemini Live ephemeral-token sample on your own laptop and mic. This is the riskiest dependency; de-risk it tonight.
 - Everyone: read docs 01 and 02; bring headphones with a mic; charge a phone for hotspot.
+
+## Run the backend locally
+```
+python3.12 -m venv .venv && source .venv/bin/activate
+pip install -r backend/requirements.txt -r requirements-dev.txt
+cd backend && REPO_BACKEND=memory uvicorn app.main:app --reload --port 8000
+# tests: cd backend && pytest -q ; lint: ruff check backend
+# send a signed sample order: scripts/simulate.sh order samples/order_priya.json   (needs jq, openssl)
+```
