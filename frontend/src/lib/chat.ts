@@ -25,11 +25,15 @@ export function visibleMessages(i: Interaction | null): TranscriptLine[] {
   )
 }
 
-function isPayUrl(token: string): boolean {
+/** Returns true if token is a same-origin or relative /pay/ link. */
+export function isPayUrl(
+  token: string,
+  origin = typeof window !== 'undefined' ? window.location.origin : '',
+): boolean {
   if (token.startsWith('/pay/')) return true
   try {
     const url = new URL(token)
-    return url.pathname.startsWith('/pay/')
+    return url.origin === origin && url.pathname.startsWith('/pay/')
   } catch {
     return false
   }
