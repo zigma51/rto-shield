@@ -17,7 +17,7 @@ DEFAULT_POLICY = MerchantPolicy(
     merchant_id="kesar-demo",
     merchant_name="Kesar & Co. Ayurveda",
     thresholds={"medium": 0.35, "high": 0.60, "very_high": 0.85},
-    allow_cod_bands=["LOW", "MEDIUM", "HIGH"],
+    allow_cod_bands=["LOW", "MEDIUM"],
     offers=[
         Offer(
             offer_id="PREPAID50",

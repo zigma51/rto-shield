@@ -17,7 +17,7 @@ Use headphones for voice calls (steps 3, 5, and 6) to avoid microphone echo, and
 2. Check **Address** (incomplete: missing flat and building) and **Risk** (`HIGH`, score `0.72`, with human-readable reasons).
 3. In **Customer contact** -> **AI call**, keep **Language** set to **Hindi** and click **Start AI call**.
 4. Speak as Priya: confirm you want the order, give a flat and building (for example, "Flat 402, Sai Krupa Heights, Kothrud, Pune 411038"), confirm when the agent reads the full address back, and agree to pay online with the offered discount. Click **Hang up** when finished (or let the agent call `end_call`).
-- **Expected result:** Status moves through `Connecting…`, `Live — listening`, and `Agent speaking` with live transcripts. The **Timeline** appends `CALL_STARTED`, `INTENT_CONFIRMED`, `ADDRESS_UPDATED` (status becomes `CORRECTED`), `OFFER_SENT`, `PAYMENT_LINK_CREATED`, and `CALL_ENDED` with a post-call summary. Payment stays `Link sent` — not `Paid`.
+- **Expected result:** Status moves through `Connecting…`, `Live — listening`, and `Agent speaking` with live transcripts. The **Timeline** appends `CALL_STARTED`, `INTENT_CONFIRMED`, `ADDRESS_UPDATED` (status becomes `CORRECTED`), `OFFER_SENT`, `PAYMENT_LINK_CREATED`, and `CALL_ENDED` with a post-call summary. The order stays `AWAITING_CALL` after the address and intent steps and becomes `READY_TO_SHIP` only after the payment callback (step 4). Payment stays `Link sent` — not `Paid`.
 
 ## 4. Payment link and callback
 1. On Priya's order page, inspect the **Payment** card: **Status** is `Link sent`, and the card states `Payment is confirmed only by the payment provider callback.`
