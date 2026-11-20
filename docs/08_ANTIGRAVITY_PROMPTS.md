@@ -41,62 +41,24 @@ Read prompts/00_AGENT_RULES.md first and follow it. Do not deviate from the spec
 Write your plan as a checklist of the files in Step 3, then implement, then run every command in the Verify step and paste real output.
 ```
 
-## Prompt 3 — `chore/ci` (Suraj, fast model, after both P0 merges)
+## Prompts 3–7 (same pattern: one new chat per branch, paste the block)
+Template — replace BRANCH and SPEC:
 ```
-You are working on branch chore/ci of the RTO Shield AI repo.
-1. Read AGENTS.md and docs/07_JUDGING.md.
-2. Do ONLY this: create .github/workflows/ci.yml that runs on every pull request and push to main:
-   - backend job: setup Python 3.12, pip install -r backend/requirements.txt -r requirements-dev.txt, ruff check backend, pytest -q backend
-   - frontend job: setup Node 20, npm ci in frontend, npm run lint, npm run typecheck, npm run build
-   Add a CI badge line to the top of README.md.
-3. Edit ONLY .github/**, README.md (badge line only).
-4. Commit "chore: add CI", push `git push -u origin HEAD`, then open a PR to main and report whether the CI run is green (paste failing step output if not).
+You are on branch BRANCH. Execute prompts/SPEC exactly.
+Read prompts/00_AGENT_RULES.md first and follow it. Do not deviate from the spec; if anything is ambiguous, pick the simplest option and list it under Assumptions.
+Write your plan as a checklist mirroring the spec's numbered sections, then implement, then run every command in the Verify section and paste real output.
 ```
+| # | Who | BRANCH | SPEC | Model | Start when |
+|---|---|---|---|---|---|
+| 3 | Suraj | `chore/ci` | `W1_ci.md` | fast | both P0 merged |
+| 4 | Suraj | `feat/ingest` | `W1_ingest.md` | strongest | P0 backend merged (start right after CI prompt is pasted, in a worktree) |
+| 5 | Suraj | `feat/seed-data` | `W1_seed_data.md` | fast | P0 backend merged (worktree) |
+| 6 | Nelson | `feat/live-client` | `W1_live_client.md` | strongest | P0 merged; GEMINI_API_KEY exported in the backend shell |
+| 7 | Nelson | `feat/ui-core` | `W1_ui_core.md` | fast | P0 frontend merged (worktree) |
 
-## Prompt 4 — `feat/ingest` (Suraj, strongest model)
-```
-You are working on branch feat/ingest of the RTO Shield AI repo.
-1. Read AGENTS.md, docs/02_CONTRACTS.md (sections 1, 2, 4, 5, 6) and docs/07_JUDGING.md.
-2. Do ONLY task A1 from prompts/A_backend.md (section "A1 — Ingest & order lifecycle core"). Note the webhook HMAC and idempotency rules in AGENTS.md section 5.
-3. Edit ONLY: backend/app/repo/**, backend/app/services/timeline.py, backend/app/services/pipeline.py, backend/app/routers/webhooks.py, backend/app/routers/orders.py, backend/app/routers/demo.py, backend/app/data/customer_history.json, backend/tests/**.
-4. Every public function gets a one-line docstring. Tests: ingest happy path, duplicate event, reset. `ruff check` and `pytest -q` must pass.
-5. Address and risk are not your job yet: call their interfaces through stubs only.
-6. Commit "feat: order ingest", push `git push -u origin HEAD` at least every 30 minutes.
-7. Final report: verified commands + results, not done, needs from others.
-```
+Worktree for a second agent: `git worktree add ../rto-<short> -b <branch> origin/main` then open `../rto-<short>` as its own Antigravity workspace.
 
-## Prompt 5 — `feat/seed-data` (Suraj, fast model, second agent)
-```
-You are working on branch feat/seed-data of the RTO Shield AI repo.
-1. Read AGENTS.md and docs/02_CONTRACTS.md section 8.
-2. Do ONLY task D4 from prompts/D_data_cloud.md (section "D4 — Seed data & pincodes").
-3. Edit ONLY backend/app/data/pincodes.json and backend/app/data/seed_orders.json. Nothing else.
-4. Validate: seed_orders.json parses, every order has a valid state and matching band, the two hero orders RS-1042 and RS-1077 exist. Show the validation command you ran and its output.
-5. Commit "feat: seed data", push `git push -u origin HEAD`. Report anything not done.
-```
-
-## Prompt 6 — `feat/live-client` (Nelson, strongest model)
-```
-You are working on branch feat/live-client of the RTO Shield AI repo.
-1. Read AGENTS.md, docs/02_CONTRACTS.md section 6 (voice + tool endpoints) and section 7 (tools).
-2. Do ONLY task B1 from prompts/B_ai_voice.md (section "B1 — Standalone Gemini Live voice client"). Use the gemini-live-api-dev skill in .agents/skills/ if present.
-3. Edit ONLY frontend/src/voice/**, frontend/src/pages/VoiceLab.tsx, and backend/app/routers/voice.py (temporary test endpoint only).
-4. Never put an API key in frontend code. Ephemeral tokens only.
-5. Accessibility: transcript region is aria-live="polite"; Start/Stop buttons have labels.
-6. Acceptance: npm run build passes; grep dist for the key string finds nothing; report what you tested live (Hindi reply latency, barge-in) and what you could not test.
-7. Commit "feat: live voice client", push `git push -u origin HEAD`.
-```
-
-## Prompt 7 — `feat/ui-core` (Nelson, fast model, second agent)
-```
-You are working on branch feat/ui-core of the RTO Shield AI repo.
-1. Read AGENTS.md, docs/02_CONTRACTS.md section 6 (dashboard API), and the Accessibility paragraph in prompts/C_frontend.md.
-2. Do ONLY task C1 from prompts/C_frontend.md ("C1 — Shell, Overview, Orders list").
-3. Edit ONLY frontend/src/pages/Overview.tsx, frontend/src/pages/Orders.tsx, frontend/src/components/**, frontend/src/lib/**.
-4. Use the contract types from frontend/src/lib/types.ts. Do not invent fields.
-5. Run npm run lint, npm run typecheck, npm run build. All must pass.
-6. Commit "feat: overview and orders UI", push `git push -u origin HEAD`.
-```
+Specs for later branches (risk/policy, address, voice session, order detail, tools/payments, call panel, NDR) will be added as `W2_*.md` before you need them.
 
 ## After each branch is pushed
 Tell Claude (me): **"review <branch>"**. I'll reply with a verdict, findings, and a fix prompt. Paste the fix prompt into the **same** Antigravity conversation, push, then say "re-review".
