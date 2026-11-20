@@ -2,9 +2,9 @@
 """Tests for W3 voice flow fixes: next_step guidance, reattempt guards, end_call guard, prompts."""
 import pytest
 from app.config import get_settings
-from app.models import NdrCase, RiskAssessment
+from app.models import Interaction, NdrCase, RiskAssessment
 from app.repo import get_repo
-from app.services import voice, whatsapp
+from app.services import timeline, voice, whatsapp
 from app.services.demo_templates import DEFAULT_POLICY
 from app.tools import executor
 from fastapi.testclient import TestClient
@@ -483,3 +483,100 @@ def test_voice_prompts_and_dynamic_ndr_tools(
     plain_cfg = voice._live_config(plain_ndr, DEFAULT_POLICY, "NDR_RECOVERY", "en")
     plain_tools = [d["name"] for d in plain_cfg["tools"][0]["functionDeclarations"]]
     assert "update_address" not in plain_tools
+
+
+def _make_ndr_interaction(order_id: str = "RS-1077") -> Interaction:
+    """Create a minimal NDR_RECOVERY voice interaction with a started_at before now_iso()."""
+    return Interaction(
+        interaction_id="int_ndr_test",
+        order_id=order_id,
+        channel="VOICE",
+        workflow="NDR_RECOVERY",
+        language="hi",
+        started_at="2020-01-01T00:00:00Z",
+        transcript=[{"role": "customer", "text": "Kal shaam ko bhej dena", "ts": "2020-01-01T00:00:05Z"}],
+    )
+
+
+def test_derive_outcome_reattempt_only_returns_reattempt_requested(client: TestClient) -> None:
+    """An NDR call with only REATTEMPT_REQUESTED derives REATTEMPT_REQUESTED."""
+    _seed_demo(client)
+    _trigger_ndr(client, "RS-1077", "CUSTOMER_UNAVAILABLE")
+    repo = get_repo()
+    interaction = _make_ndr_interaction("RS-1077")
+    timeline.append_event(
+        repo,
+        "RS-1077",
+        type="REATTEMPT_REQUESTED",
+        title="Reattempt requested",
+        channel="VOICE",
+        source="system_observed",
+        actor="voice-agent",
+    )
+    assert voice._derive_outcome(repo, interaction) == "REATTEMPT_REQUESTED"
+
+
+def test_derive_outcome_statement_only_returns_ndr_statement_recorded(client: TestClient) -> None:
+    """An NDR call with only NDR_STATEMENT_RECORDED derives NDR_STATEMENT_RECORDED."""
+    _seed_demo(client)
+    _trigger_ndr(client, "RS-1077", "CUSTOMER_UNAVAILABLE")
+    repo = get_repo()
+    interaction = _make_ndr_interaction("RS-1077")
+    timeline.append_event(
+        repo,
+        "RS-1077",
+        type="NDR_STATEMENT_RECORDED",
+        title="NDR statement recorded",
+        channel="VOICE",
+        source="customer_reported",
+        actor="voice-agent",
+    )
+    assert voice._derive_outcome(repo, interaction) == "NDR_STATEMENT_RECORDED"
+
+
+def test_derive_outcome_dispute_plus_reattempt_returns_ndr_disputed(client: TestClient) -> None:
+    """An NDR call with both DISPUTE_FILED and REATTEMPT_REQUESTED still derives NDR_DISPUTED."""
+    _seed_demo(client)
+    _trigger_ndr(client, "RS-1077", "CUSTOMER_UNAVAILABLE")
+    repo = get_repo()
+    interaction = _make_ndr_interaction("RS-1077")
+    timeline.append_event(
+        repo,
+        "RS-1077",
+        type="DISPUTE_FILED",
+        title="Dispute filed",
+        channel="VOICE",
+        source="customer_reported",
+        actor="voice-agent",
+    )
+    timeline.append_event(
+        repo,
+        "RS-1077",
+        type="REATTEMPT_REQUESTED",
+        title="Reattempt requested",
+        channel="VOICE",
+        source="system_observed",
+        actor="voice-agent",
+    )
+    assert voice._derive_outcome(repo, interaction) == "NDR_DISPUTED"
+
+
+def test_ndr_system_instruction_uses_delivery_opening_not_order_confirmation(
+    client: TestClient,
+) -> None:
+    """NDR_RECOVERY system instruction opens about delivery (hi/en) without order confirmation."""
+    _seed_demo(client)
+    _trigger_ndr(client, "RS-1077", "CUSTOMER_UNAVAILABLE")
+    order = get_repo().get_order("RS-1077")
+    assert order is not None
+
+    for lang in ("hi", "en"):
+        prompt = voice.build_system_instruction(order, DEFAULT_POLICY, "NDR_RECOVERY", lang)
+        assert DEFAULT_POLICY.merchant_name in prompt
+        assert "AI assistant" in prompt
+        assert "delivery" in prompt.lower()
+        assert "order ki confirmation" not in prompt.lower()
+        assert len(prompt) <= 2600
+
+    pre_prompt = voice.build_system_instruction(order, DEFAULT_POLICY, "PRE_DISPATCH", "hi")
+    assert DEFAULT_POLICY.ai_call_disclosure in pre_prompt

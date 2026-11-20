@@ -353,11 +353,28 @@ def build_system_instruction(
         "Warm, brief, one question at a time, max 2 short sentences per turn."
     )
 
-    opening = (
-        f'Opening: say exact words "{policy.ai_call_disclosure}" '
-        f"Greet {first_name} (first name only), summarize: "
-        f"{items_text}, {total_text}, {payment_words}. Never mention phone or risk score."
-    )
+    if workflow == "NDR_RECOVERY":
+        if lang == "en":
+            ndr_disclosure = (
+                f"Hello! I am an AI assistant from {policy.merchant_name}; "
+                "this call is about your delivery."
+            )
+        else:
+            ndr_disclosure = (
+                f"Namaste! Main {policy.merchant_name} se AI assistant bol rahi hoon, "
+                "yeh call aapki delivery ke liye hai."
+            )
+        opening = (
+            f'Opening: say exact words "{ndr_disclosure}" '
+            f"Greet {first_name} (first name only), summarize: "
+            f"{items_text}, {total_text}, {payment_words}. Never mention phone or risk score."
+        )
+    else:
+        opening = (
+            f'Opening: say exact words "{policy.ai_call_disclosure}" '
+            f"Greet {first_name} (first name only), summarize: "
+            f"{items_text}, {total_text}, {payment_words}. Never mention phone or risk score."
+        )
 
     facts = (
         "FACTS — do not invent anything else:\n"
@@ -594,6 +611,12 @@ def _derive_outcome(repo: Repo, interaction: Interaction) -> str:
         return "HANDOFF"
     if "DISPUTE_FILED" in event_types:
         return "NDR_DISPUTED"
+    if "EARLY_RTO_REQUESTED" in event_types:
+        return "EARLY_RTO_REQUESTED"
+    if "REATTEMPT_REQUESTED" in event_types:
+        return "REATTEMPT_REQUESTED"
+    if "NDR_STATEMENT_RECORDED" in event_types:
+        return "NDR_STATEMENT_RECORDED"
     if "PAYMENT_LINK_CREATED" in event_types:
         return "CONFIRMED_PREPAID"
     if "COD_APPROVED" in event_types or "COD_PREFERRED" in event_types:
