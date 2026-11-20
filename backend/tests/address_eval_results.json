@@ -1,0 +1,12 @@
+{
+  "mode": "fallback",
+  "overall": 0.8,
+  "per_field": {
+    "flat_house": 0.9333,
+    "building": 0.9333,
+    "landmark": 1.0,
+    "city": 0.0,
+    "pincode": 1.0,
+    "missing_fields": 0.9333
+  }
+}
