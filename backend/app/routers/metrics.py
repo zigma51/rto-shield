@@ -12,6 +12,7 @@ from app.repo import get_repo
 router = APIRouter()
 
 IMPACT_METRICS_PATH = Path(__file__).resolve().parents[1] / "data" / "impact_metrics.json"
+MODEL_EVAL_PATH = Path(__file__).resolve().parents[1] / "data" / "model_eval.json"
 _AWAITING_STATES = {"AWAITING_CONFIRMATION", "AWAITING_CALL", "HELD_FOR_REVIEW"}
 _CLOSED_NDR_STATUSES = {"CLOSED", "EARLY_RTO_REQUESTED"}
 
@@ -22,6 +23,24 @@ def _load_impact_metrics(path: Path) -> dict:
     if not path.is_file():
         return {"label": "Impact data unavailable", "items": []}
     return json.loads(path.read_text(encoding="utf-8"))
+
+
+@functools.lru_cache(maxsize=1)
+def _load_model_eval(path: Path) -> dict | None:
+    """Read and cache BigQuery ML evaluation summary from disk, or None if missing."""
+    if not path.is_file():
+        return None
+    raw = json.loads(path.read_text(encoding="utf-8"))
+    return {
+        "type": raw["model_type"],
+        "auc": raw["metrics"]["roc_auc"],
+        "top_features": [
+            {"name": f["feature"], "importance": f["attribution"]}
+            for f in raw["top_features"][:6]
+        ],
+        "data": "synthetic",
+        "trained_rows": raw["trained_rows"],
+    }
 
 
 @router.get("/api/metrics/overview", response_model=MetricsOverview)
@@ -80,4 +99,8 @@ def metrics_overview() -> MetricsOverview:
 @router.get("/api/metrics/impact")
 def metrics_impact() -> dict:
     """Return simulated historical impact metrics from impact_metrics.json."""
-    return _load_impact_metrics(IMPACT_METRICS_PATH)
+    payload = dict(_load_impact_metrics(IMPACT_METRICS_PATH))
+    model = _load_model_eval(MODEL_EVAL_PATH)
+    if model is not None:
+        payload["model"] = model
+    return payload

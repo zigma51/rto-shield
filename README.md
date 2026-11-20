@@ -38,7 +38,7 @@ Every order flows through one pipeline: signed webhook -> address analysis -> ri
 | Google product | Role in RTO Shield AI | Where in the repo |
 |---|---|---|
 | Gemini Live API | Real-time Hindi/English browser voice calls (`gemini-3.8-live`) using backend-minted single-use ephemeral tokens and tool calling | `backend/app/services/voice.py`, `backend/app/routers/voice.py`, `frontend/src/voice/LiveCall.ts`, `frontend/src/voice/audio.ts` |
-| Gemini Flash / text family | Structured JSON address extraction, WhatsApp reply classification and drafting, and post-call summaries (`gemini-3.8-flash` with retry, backoff, and model fallback via `GEMINI_TEXT_MODELS`) | `backend/app/services/gemini_text.py`, `backend/app/services/address.py`, `backend/app/services/whatsapp.py`, `backend/app/services/voice.py` |
+| Gemini Flash / text family | Structured JSON address extraction, WhatsApp reply classification and drafting, and post-call summaries (configurable via `GEMINI_TEXT_MODEL` with fallbacks via `GEMINI_TEXT_MODELS`, retry, and backoff) | `backend/app/services/gemini_text.py`, `backend/app/services/address.py`, `backend/app/services/whatsapp.py`, `backend/app/services/voice.py` |
 | BigQuery ML | `BOOSTED_TREE_CLASSIFIER` (`cod_risk_model`) trained on 20,000 synthetic orders; queried via `ML.PREDICT` with a 3s timeout and blended with rules | `ml/sql/train_model.sql`, `ml/generate_history.py`, `ml/load_and_train.sh`, `backend/app/services/risk.py` |
 | Cloud Firestore | Native-mode persistence for `merchants`, `orders`, `events`, `interactions`, `idempotency`, and `payment_links` (swappable with `memory_repo.py`) | `backend/app/repo/base.py`, `backend/app/repo/firestore_repo.py`, `backend/app/repo/memory_repo.py` |
 | Cloud Run | Single container serving the FastAPI API and built React frontend in `asia-south1` | `Dockerfile`, `scripts/deploy.sh`, `backend/app/main.py` |
@@ -129,7 +129,7 @@ cd backend && REPO_BACKEND=memory pytest -q
 cd frontend && npm run lint && npm run typecheck && npm run build
 ```
 
-The backend suite contains **103 tests** (`pytest --collect-only -q`) covering health and contract shapes, signed webhook HMAC and idempotency, order ingest and address parsing/eval (`address_eval.py`), rules and BQML risk scoring, policy routing and escalation, all 9 tool executor guardrails, payment callbacks, courier transitions and early RTO, WhatsApp-sim, Gemini text retries/fallbacks, voice sessions, demo endpoints, and metrics.
+The backend suite contains **over 100 tests** covering health and contract shapes, signed webhook HMAC and idempotency, order ingest and address parsing/eval (`address_eval.py`), rules and BQML risk scoring, policy routing and escalation, all 9 tool executor guardrails, payment callbacks, courier transitions and early RTO, WhatsApp-sim, Gemini text retries/fallbacks, voice sessions, demo endpoints, and metrics.
 
 ## Repository map
 
