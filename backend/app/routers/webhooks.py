@@ -156,7 +156,12 @@ async def webhook_courier(request: Request) -> OkStateResponse:
     if not repo.check_and_mark_idempotent(payload.event_id, "courier"):
         return OkStateResponse(ok=True, state=None)
 
-    order = _run_stub(lambda: courier.handle_courier_event(repo, payload, simulated=False))
+    try:
+        order = courier.handle_courier_event(repo, payload, simulated=False)
+    except KeyError as exc:
+        raise HTTPException(status_code=404, detail="Order not found") from exc
+    except courier.InvalidTransition as exc:
+        raise HTTPException(status_code=409, detail=str(exc)) from exc
     return OkStateResponse(ok=True, state=order.state)
 
 

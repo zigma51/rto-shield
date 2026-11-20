@@ -3,11 +3,13 @@
 import json
 import threading
 from pathlib import Path
+from uuid import uuid4
 
 from fastapi import APIRouter, BackgroundTasks, HTTPException
 
 from app.config import get_settings
 from app.models import (
+    CourierEvent,
     NewOrderRequest,
     NewOrderResponse,
     OkStateResponse,
@@ -19,6 +21,7 @@ from app.models import (
 from app.repo import get_repo
 from app.routers.webhooks import ingest_order
 from app.security import sign
+from app.services import courier, timeline
 from app.services.demo_templates import DEFAULT_POLICY, incoming_for
 
 router = APIRouter()
@@ -98,6 +101,24 @@ def demo_new_order(
 
 @router.post("/api/sim/courier", response_model=OkStateResponse)
 def sim_courier(req: SimCourierRequest) -> OkStateResponse:
-    """Emit a simulated signed courier webhook event."""
-    _ = req
-    raise HTTPException(status_code=501, detail="TODO(A4)")
+    """Emit a simulated courier event and apply it directly to the order."""
+    repo = get_repo()
+    order = repo.get_order(req.order_id)
+    if order is None:
+        raise HTTPException(status_code=404, detail="Order not found")
+
+    digits = "".join(ch for ch in order.order_id if ch.isdigit())
+    awb = order.courier_awb or f"AWB{digits.zfill(10)}"
+    event = CourierEvent(
+        event_id=f"sim_{uuid4().hex[:10]}",
+        order_id=req.order_id,
+        awb=awb,
+        status=req.status,
+        ndr_reason=(req.ndr_reason or "CUSTOMER_UNAVAILABLE") if req.status == "NDR" else None,
+        ts=timeline.now_iso(),
+    )
+    try:
+        updated = courier.handle_courier_event(repo, event, simulated=True)
+    except courier.InvalidTransition as exc:
+        raise HTTPException(status_code=409, detail=str(exc)) from exc
+    return OkStateResponse(ok=True, state=updated.state)
