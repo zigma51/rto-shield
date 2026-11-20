@@ -27,6 +27,12 @@ class MemoryRepo(Repo):
             self._counter += 1
             return f"RS-{self._counter}"
 
+    def bump_counter(self, at_least: int) -> None:
+        """Ensure the order id counter is at least at_least."""
+        with self._lock:
+            if at_least > self._counter:
+                self._counter = at_least
+
     def get_order(self, order_id: str) -> Order | None:
         """Return a deep copy of the order, or None if missing."""
         with self._lock:
