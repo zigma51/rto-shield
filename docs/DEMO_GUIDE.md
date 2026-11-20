@@ -19,6 +19,12 @@ Use headphones for voice calls (steps 3, 5, and 6) to avoid microphone echo, and
 4. Speak as Priya: confirm you want the order, give a flat and building (for example, "Flat 402, Sai Krupa Heights, Kothrud, Pune 411038"), confirm when the agent reads the full address back, and agree to pay online with the offered discount. Click **Hang up** when finished (or let the agent call `end_call`).
 - **Expected result:** Status moves through `Connecting…`, `Live — listening`, and `Agent speaking` with live transcripts. The **Timeline** appends `CALL_STARTED`, `INTENT_CONFIRMED`, `ADDRESS_UPDATED` (status becomes `CORRECTED`), `OFFER_SENT`, `PAYMENT_LINK_CREATED`, and `CALL_ENDED` with a post-call summary. The order stays `AWAITING_CALL` after the address and intent steps and becomes `READY_TO_SHIP` only after the payment callback (step 4). Payment stays `Link sent` — not `Paid`.
 
+### 3b. Medium-risk customer chat (address readback)
+1. Open any `MEDIUM` order and click **Open customer chat (demo)**.
+2. Send `"haan bhej do, but flat no. B-204 hai"`.
+3. Reply `"YES"` when the agent reads back the updated address.
+- **Expected result:** The first reply gets the address read back; replying `"YES"` confirms the address and the order together.
+
 ## 4. Payment link and callback
 1. On Priya's order page, inspect the **Payment** card: **Status** is `Link sent`, and the card states `Payment is confirmed only by the payment provider callback.`
 2. Click **Open test payment page** to open `/pay/<link_id>` in a new tab.
@@ -32,13 +38,7 @@ Use headphones for voice calls (steps 3, 5, and 6) to avoid microphone echo, and
 - **Expected result:** The agent can only offer policy-approved IDs (`PREPAID50`, `PREPAID100`, `PARTIAL199`). Any tool call with an unapproved offer ID or `customer_confirmed_readback: false` is refused by `tools/executor.py`, logs a `POLICY_BLOCKED` event on the **Timeline** (`actor: policy-engine`), and returns a plain-language refusal to the model without mutating the order.
 
 ## 6. Rahul courier simulator -> NDR -> recovery call
-1. Trigger a simulated `NDR` on Rahul Verma (`RS-1077`, currently `OUT_FOR_DELIVERY`):
-   ```bash
-   curl -sS -X POST <app-url>/api/sim/courier \
-     -H "Content-Type: application/json" \
-     -d '{"order_id":"RS-1077","status":"NDR","ndr_reason":"CUSTOMER_UNAVAILABLE"}'
-   ```
-   (Or run `BASE_URL=<app-url> scripts/simulate.sh courier RS-1077 NDR CUSTOMER_UNAVAILABLE`.)
+1. Trigger a simulated `NDR` on Rahul Verma (`RS-1077`): open the **Courier simulator** card on the `RS-1077` order page and click **Out for delivery** then **NDR** (or use the **NDR** page row).
 2. Open **Orders** -> `RS-1077` (Rahul Verma). Confirm state is `NDR` and **Timeline** shows `NDR_RECEIVED` tagged `Courier-reported` and `Simulated`.
 3. In **Customer contact** -> **Recovery call**, choose **Hindi** (or **English**) and click **Start recovery call** (or click **Open customer chat (demo)** and reply `"Courier nahi aaya, call bhi nahi aaya, kal 5 baje bhej do"`).
 4. Tell the agent the courier did not visit or call, and ask for delivery tomorrow at 5 PM.

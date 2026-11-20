@@ -119,9 +119,31 @@ def test_metrics_impact_missing_file_fallback(
 ) -> None:
     """GET /api/metrics/impact returns fallback JSON when impact_metrics.json is missing."""
     metrics_router._load_impact_metrics.cache_clear()
+    metrics_router._load_model_eval.cache_clear()
     monkeypatch.setattr(metrics_router, "IMPACT_METRICS_PATH", tmp_path / "missing.json")
+    monkeypatch.setattr(metrics_router, "MODEL_EVAL_PATH", tmp_path / "missing_model.json")
 
     resp = client.get("/api/metrics/impact")
     assert resp.status_code == 200
     assert resp.json() == {"label": "Impact data unavailable", "items": []}
     metrics_router._load_impact_metrics.cache_clear()
+    metrics_router._load_model_eval.cache_clear()
+
+
+def test_metrics_impact_includes_model_card(client: TestClient) -> None:
+    """GET /api/metrics/impact includes model summary when model_eval.json is present."""
+    metrics_router._load_model_eval.cache_clear()
+    resp = client.get("/api/metrics/impact")
+    assert resp.status_code == 200
+    body = resp.json()
+
+    model = body.get("model")
+    assert isinstance(model, dict)
+    assert model["type"] == "BOOSTED_TREE_CLASSIFIER"
+    assert isinstance(model["auc"], float) and 0.0 < model["auc"] < 1.0
+    assert model["data"] == "synthetic"
+    assert model["trained_rows"] == 16754
+    top_features = model["top_features"]
+    assert isinstance(top_features, list) and len(top_features) == 6
+    for feat in top_features:
+        assert set(feat.keys()) == {"name", "importance"}
