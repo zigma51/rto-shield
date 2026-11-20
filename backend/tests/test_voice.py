@@ -69,7 +69,7 @@ def test_build_system_instruction_pre_dispatch_low_and_ndr(client: TestClient) -
     assert "PREPAID100" in hi_prompt
     assert "PARTIAL199" in hi_prompt
     assert "payment is received" in hi_prompt.lower()
-    assert len(hi_prompt) <= 1850
+    assert len(hi_prompt) <= 2600
     assert "#" not in hi_prompt
 
     low_order = priya.model_copy(deep=True)
