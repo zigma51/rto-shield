@@ -78,5 +78,18 @@ def test_approve_cod_hold_cancel_and_not_found(client: TestClient) -> None:
         f"/api/orders/{order_id}/actions",
         json={"action": "FAST_FORWARD_NO_REPLY"},
     )
-    assert ff.status_code == 501
-    assert ff.json()["detail"] == "TODO(A2)"
+    assert ff.status_code == 200
+    assert ff.json()["order"]["order_id"] == order_id
+    assert ff.json()["order"]["state"] == "CANCELLED"
+
+    escalate_order_id = _create_order(client)
+    escalate_order = repo.get_order(escalate_order_id)
+    assert escalate_order is not None
+    escalate_order.state = "AWAITING_CONFIRMATION"
+    repo.save_order(escalate_order)
+    ff_escalate = client.post(
+        f"/api/orders/{escalate_order_id}/actions",
+        json={"action": "FAST_FORWARD_NO_REPLY"},
+    )
+    assert ff_escalate.status_code == 200
+    assert ff_escalate.json()["order"]["state"] == "AWAITING_CALL"

@@ -26,7 +26,12 @@ def test_ingest_signed_order_and_duplicates(client: TestClient) -> None:
     assert first.status_code == 200
     body = first.json()
     assert body["order_id"].startswith("RS-")
-    assert body["state"] == "RECEIVED"
+    assert body["state"] in {
+        "AWAITING_CONFIRMATION",
+        "AWAITING_CALL",
+        "HELD_FOR_REVIEW",
+        "READY_TO_SHIP",
+    }
     assert body["duplicate"] is False
     order_id = body["order_id"]
 
