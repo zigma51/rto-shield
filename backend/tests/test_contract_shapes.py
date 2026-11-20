@@ -26,7 +26,7 @@ def test_orders_empty_list(client: TestClient) -> None:
 
 
 def test_demo_reset_shape(client: TestClient) -> None:
-    """POST /api/demo/reset returns count 0 in P0."""
+    """POST /api/demo/reset returns count 32 for seed orders."""
     resp = client.post("/api/demo/reset")
     assert resp.status_code == 200
-    assert resp.json() == {"count": 0}
+    assert resp.json() == {"count": 32}

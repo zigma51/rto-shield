@@ -70,10 +70,16 @@ def test_ingest_prepaid_and_customer_history(client: TestClient) -> None:
     assert resp.status_code == 200
     order_id = resp.json()["order_id"]
 
+    import json
+    from pathlib import Path
+
+    history_path = Path(__file__).resolve().parent.parent / "app" / "data" / "customer_history.json"
+    expected = json.loads(history_path.read_text(encoding="utf-8"))["+919800000003"]
+
     order = client.get(f"/api/orders/{order_id}").json()["order"]
     assert order["payment"]["status"] == "PAID"
-    assert order["customer"]["prior_orders"] == 5
-    assert order["customer"]["prior_rto"] == 0
+    assert order["customer"]["prior_orders"] == expected["prior_orders"]
+    assert order["customer"]["prior_rto"] == expected["prior_rto"]
 
 
 def test_pipeline_full_flow_when_services_available(
