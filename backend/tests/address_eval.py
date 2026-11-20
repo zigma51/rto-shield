@@ -10,8 +10,7 @@ BACKEND_DIR = Path(__file__).resolve().parents[1]
 if str(BACKEND_DIR) not in sys.path:
     sys.path.insert(0, str(BACKEND_DIR))
 
-from app.config import get_settings  # noqa: E402
-from app.services import address  # noqa: E402
+from app.services import address, gemini_text  # noqa: E402
 
 EVAL_PATH = Path(__file__).resolve().parent / "address_eval.json"
 RESULTS_PATH = Path(__file__).resolve().parent / "address_eval_results.json"
@@ -47,19 +46,28 @@ def _field_matches(field: str, actual: object, expected: object) -> bool:
 def run_eval(fallback_only: bool = False) -> dict:
     """Run address extraction across the 15-case eval set and write results JSON."""
     cases = json.loads(EVAL_PATH.read_text(encoding="utf-8"))
-    settings = get_settings()
-    mode = "fallback" if (fallback_only or not settings.gemini_api_key) else "gemini"
 
     correct_counts = {field: 0 for field in ALL_FIELDS}
     failed_cases: list[dict] = []
+    gemini_ok = 0
+    fallback_used = 0
+    per_model_successes: dict[str, int] = {}
 
     for idx, case in enumerate(cases, start=1):
         raw = case["raw"]
         expected = case["expected"]
         if fallback_only:
             result = address.apply_checks(address.regex_extract(raw, None, None))
+            fallback_used += 1
         else:
+            gemini_text.reset_last_model_used()
             result = address.analyze(raw, None, None)
+            model_used = gemini_text.get_last_model_used()
+            if model_used:
+                gemini_ok += 1
+                per_model_successes[model_used] = per_model_successes.get(model_used, 0) + 1
+            else:
+                fallback_used += 1
 
         mismatches: dict[str, dict[str, object]] = {}
         for field in ALL_FIELDS:
@@ -73,6 +81,7 @@ def run_eval(fallback_only: bool = False) -> dict:
         if mismatches:
             failed_cases.append({"case": idx, "raw": raw, "mismatches": mismatches})
 
+    mode = "gemini" if gemini_ok > 0 else "fallback"
     total_cases = len(cases)
     per_field = {
         field: round(correct_counts[field] / total_cases, 4) if total_cases else 0.0
@@ -81,10 +90,21 @@ def run_eval(fallback_only: bool = False) -> dict:
     total_checks = total_cases * len(ALL_FIELDS)
     overall = round(sum(correct_counts.values()) / total_checks, 4) if total_checks else 0.0
 
-    summary = {"mode": mode, "overall": overall, "per_field": per_field}
+    summary = {
+        "mode": mode,
+        "overall": overall,
+        "per_field": per_field,
+        "gemini_ok": gemini_ok,
+        "fallback_used": fallback_used,
+        "per_model_successes": per_model_successes,
+    }
     RESULTS_PATH.write_text(json.dumps(summary, indent=2) + "\n", encoding="utf-8")
 
     print(f"Address eval mode={mode} cases={total_cases} overall={overall:.2%}")
+    print(
+        f"  gemini_ok={gemini_ok} fallback_used={fallback_used} "
+        f"per_model_successes={json.dumps(per_model_successes, sort_keys=True)}"
+    )
     for field in ALL_FIELDS:
         print(f"  {field}: {correct_counts[field]}/{total_cases} ({per_field[field]:.2%})")
     if failed_cases:
