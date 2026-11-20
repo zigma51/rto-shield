@@ -133,7 +133,10 @@ export function NdrTable({ orders, onRefresh }: { orders: Order[]; onRefresh: ()
                         Simulate 2nd NDR
                       </button>
                       {!canSecondNdr && <span className="text-[11px] text-slate-500">Needs Out for delivery</span>}
-                      <button type="button" disabled className={btnCls}>Recovery call (coming next)</button>
+                      <Link to={`/orders/${order.order_id}`} title="Opens the order, where the AI call starts" className={`inline-block ${btnCls}`}>
+                        Recovery call
+                      </Link>
+                      <span className="text-[11px] text-slate-600">Opens the order, where the AI call starts</span>
                     </div>
                   </td>
                 </tr>

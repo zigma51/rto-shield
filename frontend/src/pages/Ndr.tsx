@@ -65,7 +65,7 @@ export function Ndr() {
             <div className="h-48 animate-pulse rounded-xl bg-slate-200" />
           </div>
         ) : data !== null && ndrOrders.length === 0 ? (
-          <EmptyState title="No failed deliveries yet. Use Simulate on an order to create one." />
+          <EmptyState title="No failed deliveries yet. Open an order that is out for delivery and use the courier simulator to create one." />
         ) : (
           <NdrTable orders={ndrOrders} onRefresh={refresh} />
         )}
