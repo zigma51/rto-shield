@@ -55,7 +55,7 @@ def handle_courier_event(repo: Repo, event: CourierEvent, simulated: bool) -> Or
     if order is None:
         raise KeyError(event.order_id)
 
-    _ = repo.get_policy(order.merchant_id) or DEFAULT_POLICY
+    policy = repo.get_policy(order.merchant_id) or DEFAULT_POLICY
 
     allowed = _ALLOWED_FROM.get(event.status, set())
     if order.state not in allowed:
@@ -179,6 +179,55 @@ def handle_courier_event(repo: Repo, event: CourierEvent, simulated: bool) -> Or
             order.attempt_count,
             reason,
         )
+
+        order = repo.get_order(order.order_id) or order
+        if (
+            policy.early_rto_enabled
+            and order.attempt_count >= policy.early_rto_after_attempts
+            and order.ndr_case is not None
+            and order.ndr_case.customer_statement is None
+        ):
+            attempts = order.attempt_count
+            order.ndr_case.early_rto_requested = True
+            order.ndr_case.status = "EARLY_RTO_REQUESTED"
+            repo.save_order(order)
+            timeline.append_event(
+                repo,
+                order.order_id,
+                type="EARLY_RTO_REQUESTED",
+                title=f"Early return requested: no customer response after {attempts} attempts",
+                channel="SYSTEM",
+                source="system_observed",
+                actor="policy-engine",
+                detail={"attempts": attempts},
+                simulated=simulated,
+            )
+            logger.info(
+                "order_id=%s event_type=EARLY_RTO_REQUESTED attempts=%d",
+                order.order_id,
+                attempts,
+            )
+
+            order = repo.get_order(order.order_id) or order
+            order.state = "RTO_INITIATED"
+            order.next_action = None
+            repo.save_order(order)
+            timeline.append_event(
+                repo,
+                order.order_id,
+                type="RTO_INITIATED",
+                title="Return to origin started (early RTO)",
+                channel="COURIER",
+                source="system_observed",
+                actor="policy-engine",
+                detail={**base_detail, "attempts": attempts},
+                simulated=simulated,
+            )
+            logger.info(
+                "order_id=%s event_type=RTO_INITIATED early_rto=true attempts=%d",
+                order.order_id,
+                attempts,
+            )
 
     final_order = repo.get_order(event.order_id)
     return final_order if final_order is not None else order
