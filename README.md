@@ -8,6 +8,7 @@ Drop this folder at the root of your new repo **after** the build starts. `AGENT
 3. `docs/03_IMPLEMENTATION_PLAN.md` — roles, hour-by-hour plan, checkpoints, cut list
 4. `docs/04_DEMO_SCRIPT.md` — 5-minute demo, judging map, Q&A
 0. **`docs/06_START_HERE.md` — start here: clock map, first prompts, Antigravity setup**
+6. `docs/07_JUDGING.md` — **official weighted rubric and what we change because of it**
 5. `docs/05_BRANCHES.md` — **two-person branch plan, file ownership, git commands, Antigravity starter message** (use this to actually start)
 
 ## Prompts (paste into Antigravity, one conversation per section)

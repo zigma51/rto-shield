@@ -62,6 +62,13 @@ docs/
 ## 7. Definition of done for any feature
 Works on Cloud Run URL (not just localhost), shows up on the order timeline with correct source label, has a happy-path test or a curl in `scripts/simulate.sh`, and does not break `POST /api/demo/reset`.
 
+## 7b. Judged on code quality too (see docs/07_JUDGING.md)
+- An AI evaluator may read this repo. Keep functions small, typed, docstring on every public function (one line is fine), no dead code, no commented-out blocks, no TODOs left in merged code except `TODO(stretch)`.
+- Backend must pass `ruff check` and `pytest`; frontend must pass `npm run lint`, `tsc --noEmit`, `npm run build`. CI runs these on every PR.
+- Every new endpoint or tool gets at least one test.
+- UI must be accessible: semantic HTML, every button/input has a label or aria-label, keyboard reachable with visible focus, WCAG AA contrast, status never conveyed by colour alone.
+- Never commit secrets, `.env` files or keys. Commit messages: plain conventional style (`feat:`, `fix:`, `chore:`), no trailers.
+
 ## 8. Branches and file ownership (two developers)
 - Work happens on a feature branch named in `docs/05_BRANCHES.md`. Never commit to `main`.
 - Edit ONLY the paths owned by your branch (table in `docs/05_BRANCHES.md` section 1). Dev A owns models, repo, risk, policy, tools, payments, courier, data, ml, scripts, deploy. Dev B owns address/voice/whatsapp services and routers, and all of `frontend/`. If you need a change in a file you don't own, do not make it: list it under "Needs from others" in your final report.

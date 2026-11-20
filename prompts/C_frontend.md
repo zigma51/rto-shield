@@ -3,6 +3,7 @@ Always start with: "Read AGENTS.md and docs/02_CONTRACTS.md first. Contracts are
 
 ## Visual direction (applies to all C prompts)
 Merchant ops console, calm and dense, built for a projector: light theme, white cards on slate-50, one accent (deep teal `#0f766e`) and risk colours LOW green-600, MEDIUM amber-500, HIGH orange-600, VERY_HIGH red-600. Inter / system font, 14px base, numbers in tabular-nums. Every card that shows data has a small source label. Text must be readable from the back of a room: page titles 24px, KPIs 32px.
+Accessibility (10% of score with UX — part of every C acceptance): semantic landmarks (`nav`, `main`, `header`); all icon buttons have `aria-label`; full keyboard path through Orders → Order Detail → Call customer → Hang up; visible focus ring (`focus-visible:ring-2 ring-teal-700`); WCAG AA contrast (check amber text on white — use amber-700 for text); badges always include text + icon, never colour alone; live call transcript region `aria-live="polite"` (it doubles as captions); timeline is an ordered list; respects `prefers-reduced-motion`. Customer-facing surfaces (test pay page, WhatsApp-sim) show Hindi + English labels.
 Reusable components: `RiskBadge`, `StateBadge`, `SourceChip` (system_observed grey, customer_reported blue, courier_reported purple, merchant_action slate, model_inferred teal), `ActorChip` (small sparkle icon + actor text, e.g. "gemini-3.8-live"; no Google logos), `SimulatedTag` ("simulated" dashed outline), `Money` (₹1,499 Indian grouping via `toLocaleString('en-IN')`).
 
 ---

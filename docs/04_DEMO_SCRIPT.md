@@ -21,14 +21,15 @@ Assume a ~5-minute jury slot. Check with organisers on Day 1 and scale. Roles: *
 
 **If the live call fails at any point:** say "Let me show you the recorded run from 2 a.m." and play the backup video from the same timestamp. Don't debug in front of judges.
 
-## Judging criteria → evidence
-| Criterion | What proves it |
-|---|---|
-| Founder profile | 20-second team intro: why you four, domain proximity (D2C/logistics/ops/AI), what you shipped in 24h; owner per area. |
-| Product potential | A working end-to-end loop on a live URL; one order memory across checkout→call→payment→courier; merchant controls. |
-| Market viability | Your deck's ICP (mid-market D2C, 10k–50k COD/month), pricing (₹15–30k platform + ₹2–4/order), honest ROI math (₹130 avoided cost/RTO), competition map. |
-| Technical architecture | MVP diagram + target diagram; contracts; guardrail design ("Gemini proposes, typed tools decide"); idempotent signed webhooks; source-labelled audit trail. |
-| Use of Google AI | Gemini 3.8 Live (voice + function calling), Gemini 3.8 Flash (structured extraction/classification/summaries), BigQuery ML with explainability, AI Studio prompt evals, Antigravity build with Agent Skills (our guardrails skill + Google's Live API skill) and the Data Agent Kit for BigQuery, Cloud Run/Firestore/BigQuery/Secret Manager. Actor chips show it on every step. |
+## Judging criteria → evidence (official weights, see docs/07_JUDGING.md)
+| Weight | Criterion | What proves it on stage |
+|---|---|---|
+| 30% | Functional Product & Implementation | Live, unbroken Priya + Rahul run on the Cloud Run URL. Spend most of the 5 min here. |
+| 20% | Technical Architecture & Engineering Quality | 20-s architecture slide: contracts, single tool executor, signed idempotent webhooks, audit trail; "CI green, N tests incl. guardrail tests". |
+| 20% | Google AI Integration & Depth | Actor chips on every step; name the depth: Live function calling + ephemeral tokens, Flash structured output + eval score, BQML explainable reasons, AI Studio, Agent Skills. |
+| 15% | Problem-Solution Alignment | Opening number (COD RTO ~26% vs prepaid <2%) and each demo step tied to an RTO cause. |
+| 10% | UX, Usability & Accessibility | Clear next action; live captions in call; mention keyboard/contrast/Hindi labels in one line. |
+| 5% | Innovation & Differentiation | One sentence: one order memory + "Gemini proposes, typed tools decide". |
 
 ## Likely jury questions — prepared answers
 1. **"Isn't this just GoKwik/Shiprocket?"** — They own checkout or shipping. We sit across both on one order memory and continue after checkout into calls, payment and NDR; checkout-agnostic for custom stacks.

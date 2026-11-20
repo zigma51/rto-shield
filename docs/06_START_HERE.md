@@ -69,7 +69,7 @@ Each: `git fetch origin && git rebase origin/main` → checks pass → PR → sq
 
 | Suraj (2 agents) | Nelson (2 agents) |
 |---|---|
-| `feat/ingest` (A1) + `feat/seed-data` (D4) | `feat/live-client` (B1) + `feat/ui-core` (C1) |
+| `chore/ci` first (20 min, see docs/07_JUDGING.md), then `feat/ingest` (A1) + `feat/seed-data` (D4) | `feat/live-client` (B1) + `feat/ui-core` (C1) |
 
 Use the starter message in `docs/05_BRANCHES.md` §5 with these path lists:
 

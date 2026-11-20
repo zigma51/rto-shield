@@ -26,6 +26,7 @@ Tier 1 = must ship. Tier 2 = only if Tier 1 is green at H12. Prompts live in `pr
 |---|---|---|---|---|---|---|
 | 1 | `p0/backend` | A | P0 (Backend + Docker + scripts sections only) | 1 | H1 | — |
 | 2 | `p0/frontend` | B | P0 (Frontend section only) | 1 | H1 | — (runs at same time as #1; different folders) |
+| 2b | `chore/ci` | A | `docs/07_JUDGING.md` §Consequences 2 | 1 | H2 | #1, #2 |
 | 3 | `feat/ingest` | A | A1 | 1 | H5 | #1 |
 | 4 | `feat/seed-data` | A | D4 | 1 | H6 | #1 |
 | 5 | `feat/live-client` | B | B1 | 1 | H5 | #2 |
@@ -42,6 +43,7 @@ Tier 1 = must ship. Tier 2 = only if Tier 1 is green at H12. Prompts live in `pr
 | 15 | `feat/ui-extra` | B | C4 minus WhatsApp drawer: NDR page, Impact (static JSON ok), Policies (read-only ok) | 2 | H16 | #14 |
 | 16 | `feat/whatsapp-sim` | B | B4 + WhatsApp drawer from C4 | 2 | H16 | #12 |
 | 17 | `feat/impact-metrics` | A | D5 part 1 (impact.sql + JSON) | 2 | H16 | #8 |
+| 18 | `docs/final-readme` | A | `docs/07_JUDGING.md` README template | 1 | H18 | all Tier 1 |
 | — | `fix/<short-name>` | either | from my review replies | — | anytime | — |
 
 Each dev can run **two Antigravity agents at once** on different branches using git worktrees (section 4). Typical pairs: A runs #3 + #4, then #7 + #8, then #12 alone (use the strongest model); B runs #5 + #6, then #9 + #10 + #11, then #13.

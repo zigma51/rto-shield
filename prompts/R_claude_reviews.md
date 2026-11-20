@@ -13,7 +13,7 @@ How: in Claude (claude.ai project or Claude Code), attach/point to the repo (or 
 "We present in ~6 hours. Review the repo for demo-breaking risks only: unhandled exceptions in request paths, Gemini/BigQuery calls without timeouts or fallbacks, polling that could hammer Firestore, race conditions between voice tool calls and polling, demo reset leaving stale state, UI states that show raw JSON errors, any text in the UI that over-claims (real customers, real WhatsApp, real savings). Produce a prioritised fix list, each item ≤30 min, with the exact file and change."
 
 ## R4 — Pitch review (H18)
-Paste the demo script + deck outline + judging criteria (founder profile, product potential, market viability, technical architecture, use of Google AI) and ask:
+Paste the demo script + deck outline + official rubric (Functional Product 30%, Technical Architecture & Engineering Quality 20%, Google AI Integration Depth 20%, Problem-Solution Alignment 15%, UX/Usability/Accessibility 10%, Innovation 5%) and ask:
 "Act as a jury of a Google-hosted startup buildathon (one technical, one investor). Score each criterion 1–10 with one sentence why, list the 5 hardest questions you'd ask, and rewrite our 60-second opening to be sharper. Flag any claim we cannot back with what's on screen."
 
 ## Debug template (any time)

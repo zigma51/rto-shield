@@ -1,7 +1,7 @@
 # 01 — ARCHITECTURE
 
 ## 0. Strategy in one breath
-Judges score **founder profile, product potential, market viability, technical architecture and use of Google AI** (no published weights). Your application deck already won on paper; on Day 2 you must prove it *works*. So the MVP is built around ONE story that runs live end-to-end on Cloud Run in under 4 minutes:
+Official rubric: **Functional product 30%, Technical architecture & engineering quality 20%, Google AI integration depth 20%, Problem-solution alignment 15%, UX & accessibility 10%, Innovation 5%** (see `docs/07_JUDGING.md`). An AI evaluator may also read the repo. Your application deck already won on paper; on Day 2 you must prove it *works*. So the MVP is built around ONE story that runs live end-to-end on Cloud Run in under 4 minutes:
 
 > **Prevent one order, recover another** — Priya's risky COD order is scored, called by Gemini Live in Hindi, her address is fixed and she converts to prepaid (state flips only on the payment callback). Rahul's order hits an NDR, the agent records a customer-reported "courier never came", files a dispute and books a reattempt.
 
