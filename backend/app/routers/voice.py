@@ -48,12 +48,19 @@ def create_voice_session(req: VoiceSessionRequest) -> VoiceSessionResponse:
 @router.post("/api/voice/{interaction_id}/transcript")
 def append_transcript(interaction_id: str, req: TranscriptAppend) -> dict:
     """Append one or more transcript items to an active voice interaction."""
-    _ = (interaction_id, req)
-    raise HTTPException(status_code=501, detail="TODO(B2)")
+    repo = get_repo()
+    try:
+        count = voice.append_transcript(repo, interaction_id, req.items)
+    except KeyError as exc:
+        raise HTTPException(status_code=404, detail="Interaction not found") from exc
+    return {"ok": True, "count": count}
 
 
 @router.post("/api/voice/{interaction_id}/end", response_model=VoiceEndResponse)
 def end_voice_session(interaction_id: str, req: VoiceEndRequest) -> VoiceEndResponse:
     """End a voice interaction and generate a Flash summary and outcome."""
-    _ = (interaction_id, req)
-    raise HTTPException(status_code=501, detail="TODO(B2)")
+    repo = get_repo()
+    try:
+        return voice.end_session(repo, interaction_id, req.reason)
+    except KeyError as exc:
+        raise HTTPException(status_code=404, detail="Interaction not found") from exc

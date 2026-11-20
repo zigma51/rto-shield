@@ -1,6 +1,7 @@
 # OWNER: B
 """Gemini Live voice session setup, system instruction builder, transcript, and end summary."""
 import logging
+import re
 import uuid
 from datetime import UTC, datetime, timedelta
 
@@ -14,6 +15,8 @@ from app.models import (
     Offer,
     Order,
     RiskBand,
+    TranscriptItem,
+    VoiceEndResponse,
     VoiceSessionRequest,
     VoiceSessionResponse,
     Workflow,
@@ -21,8 +24,19 @@ from app.models import (
 from app.repo.base import Repo
 from app.services import timeline
 from app.services.demo_templates import DEFAULT_POLICY
+from app.services.gemini_text import generate_text
 
 logger = logging.getLogger(__name__)
+
+_MAX_TRANSCRIPT_ITEMS = 400
+_SUMMARY_TRANSCRIPT_TAIL = 40
+_PAID_CLAIM_RE = re.compile(r"\bpaid\b", re.IGNORECASE)
+_PENDING_PAYMENT_NOTE = " Payment is pending until the provider confirms."
+_SUMMARY_SYSTEM = (
+    "Write a neutral 1–2 sentence summary of this call for the merchant. "
+    "Use only facts in the transcript. Never say a payment was completed; "
+    "a payment link only starts payment."
+)
 
 _BAND_ORDER: dict[RiskBand, int] = {"LOW": 0, "MEDIUM": 1, "HIGH": 2, "VERY_HIGH": 3}
 
@@ -467,3 +481,131 @@ def create_session(repo: Repo, req: VoiceSessionRequest) -> VoiceSessionResponse
         model=settings.gemini_live_model,
         config=config,
     )
+
+
+def append_transcript(
+    repo: Repo,
+    interaction_id: str,
+    items: list[TranscriptItem],
+) -> int:
+    """Append non-empty transcript utterances to an interaction (capped at 400 items)."""
+    interaction = repo.get_interaction(interaction_id)
+    if interaction is None:
+        raise KeyError(interaction_id)
+
+    for item in items:
+        text = item.text.strip()
+        if not text:
+            continue
+        interaction.transcript.append(
+            {"role": item.role, "text": text, "ts": item.ts}
+        )
+
+    if len(interaction.transcript) > _MAX_TRANSCRIPT_ITEMS:
+        interaction.transcript = interaction.transcript[-_MAX_TRANSCRIPT_ITEMS:]
+
+    repo.save_interaction(interaction)
+    return len(interaction.transcript)
+
+
+def _derive_outcome(repo: Repo, interaction: Interaction) -> str:
+    """Derive call outcome strictly from timeline events since call start (never from Gemini)."""
+    event_types = {
+        ev.type
+        for ev in repo.list_events(interaction.order_id)
+        if ev.ts >= interaction.started_at
+    }
+    if "INTENT_DECLINED" in event_types:
+        return "DECLINED"
+    if "HANDOFF_REQUESTED" in event_types:
+        return "HANDOFF"
+    if "DISPUTE_FILED" in event_types:
+        return "NDR_DISPUTED"
+    if "PAYMENT_LINK_CREATED" in event_types:
+        return "CONFIRMED_PREPAID"
+    if "COD_APPROVED" in event_types or "COD_PREFERRED" in event_types:
+        return "CONFIRMED_COD"
+    if "ADDRESS_UPDATED" in event_types:
+        return "ADDRESS_FIXED"
+    has_customer_line = any(
+        item.get("role") == "customer" and str(item.get("text", "")).strip()
+        for item in interaction.transcript
+    )
+    if not has_customer_line:
+        return "NO_ANSWER"
+    return "OTHER"
+
+
+def _summarize_call(interaction: Interaction, outcome: str, reason: str) -> str:
+    """Generate a neutral merchant summary with Gemini Flash, with deterministic fallback."""
+    fallback = f"Call ended ({reason}). Outcome: {outcome.replace('_', ' ').lower()}."
+    recent_lines = interaction.transcript[-_SUMMARY_TRANSCRIPT_TAIL:]
+    transcript_text = "\n".join(
+        f"{item.get('role', 'unknown')}: {item.get('text', '')}"
+        for item in recent_lines
+    )
+    prompt = (
+        f"Call end reason: {reason}\n"
+        f"Derived outcome: {outcome}\n"
+        f"Transcript:\n{transcript_text or '(no transcript lines)'}"
+    )
+
+    generated: str | None = None
+    try:
+        generated = generate_text(prompt, system=_SUMMARY_SYSTEM)
+    except Exception as exc:
+        logger.warning("voice.end_session summary failed: %s", type(exc).__name__)
+
+    summary = generated.strip() if generated and generated.strip() else fallback
+    if outcome == "CONFIRMED_PREPAID":
+        if _PAID_CLAIM_RE.search(summary):
+            summary = fallback
+        summary = f"{summary.rstrip()}{_PENDING_PAYMENT_NOTE}"
+    return summary
+
+
+def end_session(repo: Repo, interaction_id: str, reason: str) -> VoiceEndResponse:
+    """Finalize a voice interaction idempotently, derive outcome from timeline, and summarize."""
+    interaction = repo.get_interaction(interaction_id)
+    if interaction is None:
+        raise KeyError(interaction_id)
+
+    if interaction.ended_at is not None:
+        return VoiceEndResponse(
+            summary=interaction.summary or "",
+            outcome=interaction.outcome or "OTHER",
+        )
+
+    outcome = _derive_outcome(repo, interaction)
+    summary = _summarize_call(interaction, outcome, reason)
+
+    interaction.ended_at = timeline.now_iso()
+    interaction.summary = summary
+    interaction.outcome = outcome
+    repo.save_interaction(interaction)
+
+    settings = get_settings()
+    outcome_words = outcome.replace("_", " ").lower()
+    timeline.append_event(
+        repo,
+        interaction.order_id,
+        type="CALL_ENDED",
+        title=f"AI call ended: {outcome_words}",
+        channel="VOICE",
+        source="system_observed",
+        actor=settings.gemini_text_model,
+        detail={
+            "interaction_id": interaction.interaction_id,
+            "outcome": outcome,
+            "summary": summary,
+            "reason": reason,
+        },
+        simulated=True,
+    )
+    logger.info(
+        "order_id=%s event_type=CALL_ENDED interaction_id=%s outcome=%s",
+        interaction.order_id,
+        interaction.interaction_id,
+        outcome,
+    )
+    return VoiceEndResponse(summary=summary, outcome=outcome)
