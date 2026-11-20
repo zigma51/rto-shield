@@ -29,6 +29,14 @@ export function CallPanelSlot({ order }: { order: Order }) {
           Call customer (coming next)
         </button>
       )}
+      <a
+        href={`/customer/${order.order_id}`}
+        target="_blank"
+        rel="noreferrer"
+        className="mt-3 inline-flex items-center justify-center rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-sm font-medium text-slate-700 hover:bg-slate-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-700"
+      >
+        Open customer chat (demo)
+      </a>
     </section>
   )
 }
